@@ -262,13 +262,13 @@ def handle_arrow_key(key):
             th = Thread(target=play_note, args=(note, f'Sounds/{note}.ogg'))
             th.start()
             th.join()
-            notes_count = (notes_count + 1) % len(notes_list)
+            notes_count = (notes_count + 1) % len(notes_lists)
             num_tiles += 1
     else:
         game_over = True
         # Harmanpal: buzzer here
-        if pos:
-            buzzer_fx.play()
+        if game_over == True:
+            buzzer_sound.play()
             game_over = True
     # This runs every time the player presses an arrow key.
     # `key` tells you WHICH arrow was pressed (pygame.K_LEFT, K_DOWN, K_UP or K_RIGHT).
@@ -467,8 +467,8 @@ while running:
             if overlay_counter > 20:
                 win.blit(red_overlay, (0,0))
             else:
-                red_overlay += 1
-            if red_overlay % 3 == 0:
+                overlay_counter += 1
+            if overlay_counter % 3 == 0:
                 win.blit(red_overlay, (0,0))
             # Harmanpal: flashing red overlay
             
