@@ -332,11 +332,11 @@ def draw_home_page():
 
     # Draw title
     title = title_font.render("Piano Tiles", True, BLACK)
-    win.blit(title, (WIDTH//2 - title.get_width() // 2, 300))
+    win.blit(title, (WIDTH//2 - title.get_width() // 2, 70))
 
     # Draw instructions
     start_text = text_font.render("Press SPACE to start", True, BLACK)
-    win.blit(start_text, (WIDTH//2 - start_text.get_width() // 2, 200))
+    win.blit(start_text, (WIDTH//2 - start_text.get_width() // 2, 400))
 
 def draw_game_over(): 
 
