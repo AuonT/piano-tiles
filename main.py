@@ -56,9 +56,9 @@ title = pygame.image.load("Assets/title.png")
 
 pygame.font.init()
 
-title_font = pygame.font.Font("Alternity-8w7j.ttf", 60)
-text_font = pygame.font.Font("Futura condensed.ttf", 30)
-text_font2 = pygame.font.Font("Marker Felt.ttf", 30)
+title_font = pygame.font.Font("Fonts/Alternity-8w7j.ttf", 60)
+text_font = pygame.font.Font("Fonts/Futura condensed.ttf", 30)
+text_font2 = pygame.font.Font("Fonts/Marker Felt.ttf", 30)
 
 piano_img = pygame.image.load('Assets/piano.png')
 piano_img = pygame.transform.scale(piano_img, (212, 212))
@@ -72,7 +72,7 @@ start_rect = start_img.get_rect(center=(WIDTH//2, HEIGHT-80))
 # =============================================================================
 # Load notes.json, buzzer sound and background music here (Part 4)
 buzzer_sound = pygame.mixer.Sound("Sounds/piano-buzzer.mp3") 
-pygame.mixer.music.load("Sounds/piano_bgmusic.mp3")
+pygame.mixer.music.load("Sounds/piano-bgmusic.mp3")
 pygame.mixer.music.set_volume(0.5)  #This sets the volume of the background music to a value from 0-1
 pygame.mixer.music.play(-1)  #This causes the bg music to loop infinetly until the game is closed
 overlay_counter = 0
