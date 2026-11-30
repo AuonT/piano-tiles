@@ -94,15 +94,15 @@ class Square(pygame.sprite.Sprite):
         self.rect = self.surface.get_rect(center=(random.randint(0, WIDTH), -size))
         self.fall_speed = random.randint(2, 5)
         self.angle = 0
-        self.spin = ([-3, -2, 2, 3])
-def update(self):
-    self.rect.y += self.fall_speed
-    self.angle += self.spin
-    if self.rect.top > HEIGHT:
-        self.kill()
-        return
-    rotated_surface = pygame.transform.rotate(self.surface, self.angle)
-    win.blit(rotated_surface, rotated_surface.get_rect(center=self.rect.center))
+        self.spin = random.choice([-3, -2, 2, 3])
+    def update(self):
+        self.rect.y += self.fall_speed
+        self.angle += self.spin
+        if self.rect.top > HEIGHT:
+            self.kill()
+            return
+        rotated_surface = pygame.transform.rotate(self.surface, self.angle)
+        win.blit(rotated_surface, rotated_surface.get_rect(center=self.rect.center))
 
 class Counter:
     def __init__(self):
@@ -123,7 +123,7 @@ class Counter:
 time_counter = Counter()
 
 class Text(pygame.sprite.Sprite):
-    def __init__(self, x, y, text, colour):
+    def __init__(self, text, center, colour = WHITE):
         super(). __init__()
         self.image = text_font.render(text, True, colour)
         self.rect = self.image.get_rect(center=center)
@@ -166,6 +166,10 @@ def play_buzzer():
     if not sound_on:
         return
     buzzer_sound.play()
+def play_note(notePath):
+    if not sound_on:
+        return
+    pygame.mixer.Sound(notePath).play()
 # =============================================================================
 
 # --- Auon Tippu (AT): tiles ---
@@ -245,7 +249,7 @@ def get_lowest_tile(tile_group): #returns the lowest tile that is still alive
 score_font = pygame.font.SysFont(None, 32)
 
 def handle_arrow_key(key):
-    global score, high_score, game_over
+    global score, high_score, game_over, notes_counts
     pressed_column = KEY_TO_COLUMN[key]
     target_tile = get_lowest_tile(tile_group)
     if target_tile is None:
@@ -259,17 +263,13 @@ def handle_arrow_key(key):
             high_score = score
             # Harmanpal: play note and +1 here
             note = notes_lists[notes_counts]
-            th = Thread(target=play_note, args=(note, f'Sounds/{note}.ogg'))
-            th.start()
-            th.join()
-            notes_count = (notes_count + 1) % len(notes_lists)
+            play_note(f"Sounds/{note}.mp3")
+            notes_counts = (notes_counts + 1) % len(notes_lists)
             num_tiles += 1
     else:
         game_over = True
         # Harmanpal: buzzer here
-        if game_over == True:
-            buzzer_sound.play()
-            game_over = True
+        play_buzzer()
     # This runs every time the player presses an arrow key.
     # `key` tells you WHICH arrow was pressed (pygame.K_LEFT, K_DOWN, K_UP or K_RIGHT).
 
@@ -310,10 +310,7 @@ def handle_arrow_key(key):
 
 
 # --- Harmanpal Banwait (HB): sound and effects ---
-def play_note(notePath):
-    if not sound_on:
-        return
-    pygame.mixer.Sound(notePath).play()
+
 
 with open('notes.json') as file: #This calls upon/opens the json file containing the lists
     notes_dict = json.load(file) #This creates a dictionary which stores the lists which contain song keys
@@ -463,14 +460,15 @@ while running:
         # Auon: speed = int(get_speed(score) * (FPS / 1000))
         speed = int(get_speed(score) * (FPS / 1000))
 
+        if time_counter.count > 0:
+            speed = 0
+
         if game_over:
             speed = 0
-            if overlay_counter > 20:
-                win.blit(red_overlay, (0,0))
-            else:
+            if overlay_counter <20:
                 overlay_counter += 1
-            if overlay_counter % 3 == 0:
-                win.blit(red_overlay, (0,0))
+                if overlay_counter % 3 == 0:
+                    win.blit(red_overlay, (0, 0))
             # Harmanpal: flashing red overlay
             
             # Darius: 
