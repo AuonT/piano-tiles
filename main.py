@@ -25,7 +25,7 @@ pygame.init()
 # =============================================================================
 # SETTINGS (Darius) - shared numbers everyone uses
 # =============================================================================
-SCREEN = WIDTH, HEIGHT = 500, 1000
+SCREEN = WIDTH, HEIGHT = 600, 700
 TILE_WIDTH = WIDTH // 4
 TILE_HEIGHT = 130
 FPS = 30
@@ -321,6 +321,7 @@ notes_lists = notes_dict['1'] #This creates a variable which calls upon a certai
 notes_counts = 0
 pygame.mixer.set_num_channels(len(notes_lists)) #This sets the number of channels to the length of the list so that all notes can be played at once
 
+# --- Darius Malich (DM): screens ---
 
 def draw_home_page():
     win.blit(background, (0, 0))
