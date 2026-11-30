@@ -50,6 +50,7 @@ clock = pygame.time.Clock()
 # =============================================================================
 # Load Assets/ images and Fonts/ here (Part 1 and Part 5)
 background = pygame.image.load("Assets/bg.png")
+background = pygame.transform.scale(background, (WIDTH, HEIGHT))
 background2 = pygame.image.load("Assets/bg2.png")
 red_overlay = pygame.image.load("Assets/red overlay.png")
 background = pygame.transform.scale(background, (WIDTH, HEIGHT))
@@ -337,7 +338,6 @@ def draw_home_page():
     start_text = text_font.render("Press SPACE to start", True, BLACK)
     win.blit(start_text, (WIDTH//2 - start_text.get_width() // 2, 200))
 
-
 def draw_game_over(): 
 
     game_over_text = title_font.render("Game Over", True, BLACK)
@@ -345,7 +345,6 @@ def draw_game_over():
 
     replay = title_font.render("R to replay, Q to quit", True, BLACK)
     win.blit(replay, (WIDTH//2 - replay.getwidth() // 2, 300))
-
 
 
 def reset_game():
