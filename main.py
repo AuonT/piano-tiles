@@ -18,6 +18,8 @@ import random
 import pygame
 from threading import Thread
 
+from pygame.transform import rotate
+
 pygame.init()
 
 # =============================================================================
@@ -100,7 +102,7 @@ def update(self):
         self.kill()
         return
     rotated_surface = pygame.transform.rotate(self.surface, self.angle)
-    win.blit(rotated, rotated.get_rect(center=self.rect.center))
+    win.blit(rotated_surface, rotated_surface.get_rect(center=self.rect.center))
 
 class Counter:
     def __init__(self):
