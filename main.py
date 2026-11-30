@@ -50,7 +50,6 @@ clock = pygame.time.Clock()
 # =============================================================================
 # Load Assets/ images and Fonts/ here (Part 1 and Part 5)
 background = pygame.image.load("Assets/bg.png")
-background = pygame.transform.scale(background, (WIDTH, HEIGHT))
 background2 = pygame.image.load("Assets/bg2.png")
 red_overlay = pygame.image.load("Assets/red overlay.png")
 background = pygame.transform.scale(background, (WIDTH, HEIGHT))
@@ -58,9 +57,9 @@ title = pygame.image.load("Assets/title.png")
 
 pygame.font.init()
 
-title_font = pygame.font.Font("Fonts/Alternity-8w7j.ttf", 60)
-text_font = pygame.font.Font("Fonts/Futura condensed.ttf", 30)
-text_font2 = pygame.font.Font("Fonts/Marker Felt.ttf", 30)
+title_font = pygame.font.Font("Alternity-8w7j.ttf", 60)
+text_font = pygame.font.Font("Futura condensed.ttf", 30)
+text_font2 = pygame.font.Font("Marker Felt.ttf", 30)
 
 piano_img = pygame.image.load('Assets/piano.png')
 piano_img = pygame.transform.scale(piano_img, (212, 212))
@@ -74,7 +73,7 @@ start_rect = start_img.get_rect(center=(WIDTH//2, HEIGHT-80))
 # =============================================================================
 # Load notes.json, buzzer sound and background music here (Part 4)
 buzzer_sound = pygame.mixer.Sound("Sounds/piano-buzzer.mp3") 
-pygame.mixer.music.load("Sounds/piano-bgmusic.mp3")
+pygame.mixer.music.load("Sounds/piano_bgmusic.mp3")
 pygame.mixer.music.set_volume(0.5)  #This sets the volume of the background music to a value from 0-1
 pygame.mixer.music.play(-1)  #This causes the bg music to loop infinetly until the game is closed
 overlay_counter = 0
@@ -125,7 +124,7 @@ class Text(pygame.sprite.Sprite):
     def __init__(self, x, y, text, colour):
         super(). __init__()
         self.image = text_font.render(text, True, colour)
-        self.rect = self.image.get_rect(center=center)
+        self.rect = self.image.get_rect(center= center)
         self.alpha = 255
     def update(self):
         self.rect.y -= 4
@@ -261,13 +260,13 @@ def handle_arrow_key(key):
             th = Thread(target=play_note, args=(note, f'Sounds/{note}.ogg'))
             th.start()
             th.join()
-            notes_count = (notes_count + 1) % len(notes_list)
+            notes_count = (notes_count + 1) % len(notes_lists)
             num_tiles += 1
     else:
         game_over = True
         # Harmanpal: buzzer here
-        if pos:
-            buzzer_fx.play()
+        if game_over == True:
+            buzzer_sound.play()
             game_over = True
     # This runs every time the player presses an arrow key.
     # `key` tells you WHICH arrow was pressed (pygame.K_LEFT, K_DOWN, K_UP or K_RIGHT).
@@ -328,23 +327,36 @@ def draw_home_page():
     win.blit(background, (0, 0))
 
     # Draw piano image
+<<<<<<< HEAD
+    win.blit(piano_img, (WIDTH//2, 100))
+=======
     win.blit(piano_img, (WIDTH//2 - piano_img.get_width() // 2, 100))
+>>>>>>> 285141666d59a11df7d7c396966f689bc1522b80
 
     # Draw title
     title = title_font.render("Piano Tiles", True, BLACK)
+<<<<<<< HEAD
+    win.blit(title, (WIDTH//2, 300))
+=======
     win.blit(title, (WIDTH//2 - title.get_width() // 2, 30))
+>>>>>>> 285141666d59a11df7d7c396966f689bc1522b80
 
     # Draw instructions
     start_text = text_font.render("Press SPACE to start", True, BLACK)
+<<<<<<< HEAD
+    win.blit(start_text, (WIDTH//2, 250))
+=======
     win.blit(start_text, (WIDTH//2 - start_text.get_width() // 2, 400))
+>>>>>>> 285141666d59a11df7d7c396966f689bc1522b80
 
 def draw_game_over(): 
+    win.blit(background, (0, 0))
 
     game_over_text = title_font.render("Game Over", True, BLACK)
-    win.blit(game_over_text, (WIDTH//2 - replay.getwidth() // 2, 40))
+    win.blit(game_over_text, (100, 40))
 
-    replay = title_font.render("R to replay, Q to quit", True, BLACK)
-    win.blit(replay, (WIDTH//2 - replay.getwidth() // 2, 300))
+    replay = title_font.render("Replay?", True, BLACK)
+    win.blit(replay, (200, 300))
 
 
 def reset_game():
@@ -470,8 +482,8 @@ while running:
             if overlay_counter > 20:
                 win.blit(red_overlay, (0,0))
             else:
-                red_overlay += 1
-            if red_overlay % 3 == 0:
+                overlay_counter += 1
+            if overlay_counter % 3 == 0:
                 win.blit(red_overlay, (0,0))
             # Harmanpal: flashing red overlay
             
