@@ -23,7 +23,7 @@ pygame.init()
 # =============================================================================
 # SETTINGS (Darius) - shared numbers everyone uses
 # =============================================================================
-SCREEN = WIDTH, HEIGHT = 500, 1000
+SCREEN = WIDTH, HEIGHT = 600, 700
 TILE_WIDTH = WIDTH // 4
 TILE_HEIGHT = 130
 FPS = 30
@@ -52,13 +52,14 @@ clock = pygame.time.Clock()
 background = pygame.image.load("Assets/bg.png")
 background2 = pygame.image.load("Assets/bg2.png")
 red_overlay = pygame.image.load("Assets/red overlay.png")
+background = pygame.transform.scale(background, (WIDTH, HEIGHT))
 title = pygame.image.load("Assets/title.png")
 
 pygame.font.init()
 
-title_font = pygame.font.Font("Alternity-8w7j.ttf", 60)
-text_font = pygame.font.Font("Futura condensed.ttf", 30)
-text_font2 = pygame.font.Font("Marker Felt.ttf", 30)
+title_font = pygame.font.Font("Fonts/Alternity-8w7j.ttf", 60)
+text_font = pygame.font.Font("Fonts/Futura condensed.ttf", 30)
+text_font2 = pygame.font.Font("Fonts/Marker Felt.ttf", 30)
 
 piano_img = pygame.image.load('Assets/piano.png')
 piano_img = pygame.transform.scale(piano_img, (212, 212))
@@ -72,7 +73,7 @@ start_rect = start_img.get_rect(center=(WIDTH//2, HEIGHT-80))
 # =============================================================================
 # Load notes.json, buzzer sound and background music here (Part 4)
 buzzer_sound = pygame.mixer.Sound("Sounds/piano-buzzer.mp3") 
-pygame.mixer.music.load("Sounds/piano_bgmusic.mp3")
+pygame.mixer.music.load("Sounds/piano-bgmusic.mp3")
 pygame.mixer.music.set_volume(0.5)  #This sets the volume of the background music to a value from 0-1
 pygame.mixer.music.play(-1)  #This causes the bg music to loop infinetly until the game is closed
 overlay_counter = 0
@@ -326,25 +327,25 @@ def draw_home_page():
     win.blit(background, (0, 0))
 
     # Draw piano image
-    win.blit(piano_img, (WIDTH//2, 100))
+    win.blit(piano_img, (WIDTH//2 - piano_img.get_width() // 2, 100))
 
     # Draw title
     title = title_font.render("Piano Tiles", True, BLACK)
-    win.blit(title, (WIDTH//2, 300))
+    win.blit(title, (WIDTH//2 - title.get_width() // 2, 300))
 
     # Draw instructions
     start_text = text_font.render("Press SPACE to start", True, BLACK)
-    win.blit(start_text, (WIDTH//2, 250))
+    win.blit(start_text, (WIDTH//2 - start_text.get_width() // 2, 200))
 
 
 def draw_game_over(): 
-    win.blit(background, (0, 0))
 
     game_over_text = title_font.render("Game Over", True, BLACK)
-    win.blit(game_over_text, (100, 40))
+    win.blit(game_over_text, (WIDTH//2 - replay.getwidth() // 2, 40))
 
-    replay = title_font.render("Replay?", True, BLACK)
-    win.blit(replay, (200, 300))
+    replay = title_font.render("R to replay, Q to quit", True, BLACK)
+    win.blit(replay, (WIDTH//2 - replay.getwidth() // 2, 300))
+
 
 
 def reset_game():
