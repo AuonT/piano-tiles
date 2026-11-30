@@ -339,10 +339,10 @@ def draw_home_page():
 def draw_game_over(): 
 
     game_over_text = title_font.render("Game Over", True, BLACK)
-    win.blit(game_over_text, (WIDTH//2 - replay.getwidth() // 2, 40))
+    win.blit(game_over_text, (WIDTH//2 - game_over_text.get_width() // 2, 40))
 
-    replay = title_font.render("R to replay, Q to quit", True, BLACK)
-    win.blit(replay, (WIDTH//2 - replay.getwidth() // 2, 300))
+    replay = text_font.render("R to replay, Q to quit", True, BLACK)
+    win.blit(replay, (WIDTH//2 - replay.get_width() // 2, 300))
 
 def reset_game():
     
