@@ -50,10 +50,10 @@ clock = pygame.time.Clock()
 # =============================================================================
 # Load Assets/ images and Fonts/ here (Part 1 and Part 5)
 background = pygame.image.load("Assets/bg.png")
+background = pygame.transform.scale(background, (WIDTH, HEIGHT))
 background2 = pygame.image.load("Assets/bg2.png")
 red_overlay = pygame.image.load("Assets/red overlay.png")
 title = pygame.image.load("Assets/title.png")
-
 pygame.font.init()
 
 title_font = pygame.font.Font("Fonts/Alternity-8w7j.ttf", 60)
