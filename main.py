@@ -74,9 +74,13 @@ start_rect = start_img.get_rect(center=(WIDTH//2, HEIGHT-80))
 # Buzzer and background music, plus the falling squares, 3-2-1 countdown and "+1" pop-ups
 # =============================================================================
 buzzer_sound = pygame.mixer.Sound("Sounds/piano-buzzer.mp3")
-pygame.mixer.music.load("Sounds/piano-bgmusic.mp3")
+# AT: the song only plays while you keep hitting tiles: each hit plays the next SLICE_MS of it
+SLICE_MS = 1000          # AT: how long the song plays per hit (milliseconds)
+music_stop_time = 0     # AT: when the current bit of the song should pause (0 = already paused)
+pygame.mixer.music.load("Sounds/song.ogg")
 pygame.mixer.music.set_volume(0.5)  #This sets the volume of the background music to a value from 0-1
-pygame.mixer.music.play(-1)  #This causes the bg music to loop infinetly until the game is closed
+pygame.mixer.music.play(-1)  #This causes the song to loop from the start when it ends
+pygame.mixer.music.pause()   # AT: Wait for the first hit before the song plays
 overlay_counter = 0
 close_img = pygame.image.load('Assets/closeBtn.png')
 replay_img = pygame.image.load('Assets/replay.png')
@@ -180,54 +184,54 @@ def play_note(notePath):
 # TILES - Auon Tippu (AT)
 # The Tile class, tile speed, adding new tiles with no gaps, and finding the next tile to hit
 # =============================================================================
-class Tile(pygame.sprite.Sprite): #creates an object called tile that is a sprite and everything below is a function that is part of the tile class
-    def __init__(self, x, y, win): # __init__ runs whenever a new tile is created x and y are the coordinates of the tile and win is the window that the tile will be drawn on
-        super().__init__() #this runs the pygame setup first so that the tile can be drawn on the window
-        self.win = win #saves the window that the tile will be drawn on
-        self.color = BLACK #sets the color of the tile to black
-        self.alive = True #sets the tile to be alive aka not hit yet
+class Tile(pygame.sprite.Sprite): # AT: creates an object called tile that is a sprite and everything below is a function that is part of the tile class
+    def __init__(self, x, y, win): # AT: __init__ runs whenever a new tile is created x and y are the coordinates of the tile and win is the window that the tile will be drawn on
+        super().__init__() # AT: this runs the pygame setup first so that the tile can be drawn on the window
+        self.win = win # AT: saves the window that the tile will be drawn on
+        self.color = BLACK # AT: sets the color of the tile to black
+        self.alive = True # AT: sets the tile to be alive aka not hit yet
 
-        self.surface = pygame.Surface((TILE_WIDTH, TILE_HEIGHT), pygame.SRCALPHA) #makes a blank rectangle that is the size of the tile
-        self.rect = self.surface.get_rect() #rect stores the position of the tile, later moving the tile will self.recy.y
-        self.rect.x = x #sets the x position of the tile to the x that was passed in
-        self.rect.y = y #sets the y position of the tile to the y that was passed in
+        self.surface = pygame.Surface((TILE_WIDTH, TILE_HEIGHT), pygame.SRCALPHA) # AT: makes a blank rectangle that is the size of the tile
+        self.rect = self.surface.get_rect() # AT: rect stores the position of the tile, later moving the tile will self.recy.y
+        self.rect.x = x # AT: sets the x position of the tile to the x that was passed in
+        self.rect.y = y # AT: sets the y position of the tile to the y that was passed in
 
-    def update(self, speed): #defines the speed of the tile and moves it down the screen
-        self.rect.y += speed #it moves the tiles down by speed pixels every frame
-        if self.rect.top >= HEIGHT: #checks to see if the tile has moved off the bottom of the screen.
-            self.kill() #if its off the screen it kills itself.
+    def update(self, speed): # AT: defines the speed of the tile and moves it down the screen
+        self.rect.y += speed # AT: it moves the tiles down by speed pixels every frame
+        if self.rect.top >= HEIGHT: # AT: checks to see if the tile has moved off the bottom of the screen.
+            self.kill() # AT: if its off the screen it kills itself.
 
-        self.surface.fill((0, 0, 0, 0)) #clears the tile canvas before redrawing it
+        self.surface.fill((0, 0, 0, 0)) # AT: clears the tile canvas before redrawing it
         if self.alive:
-            pygame.draw.rect(self.surface, self.color, (0, 0, TILE_WIDTH, TILE_HEIGHT), border_radius=10) #draws the tile on the canvas with rounding the corners
-            pygame.draw.rect(self.surface, BLUE, (0, 0, TILE_WIDTH, TILE_HEIGHT), 3, border_radius=8) #draws the blue outline of the tile on the canvas with rounding the corners
+            pygame.draw.rect(self.surface, self.color, (0, 0, TILE_WIDTH, TILE_HEIGHT), border_radius=10) # AT: draws the tile on the canvas with rounding the corners
+            pygame.draw.rect(self.surface, BLUE, (0, 0, TILE_WIDTH, TILE_HEIGHT), 3, border_radius=8) # AT: draws the blue outline of the tile on the canvas with rounding the corners
         else:
-            pygame.draw.rect(self.surface, GRAY, (0, 0, TILE_WIDTH, TILE_HEIGHT), border_radius=8) #a hit tile becomes gray and the blue outline is removed
+            pygame.draw.rect(self.surface, GRAY, (0, 0, TILE_WIDTH, TILE_HEIGHT), border_radius=8) # AT: a hit tile becomes gray and the blue outline is removed
 
-        self.win.blit(self.surface, self.rect) #blit stamps the tile canvas onto the window at the position of the tile
+        self.win.blit(self.surface, self.rect) # AT: blit stamps the tile canvas onto the window at the position of the tile
 
-def get_speed(score): #returns the speed of the tiles based on the score
-        return min(200 + 5 * score, 600) #means start at 200 and increase by 5 for every score but max out at 600
+def get_speed(score): # AT: returns the speed of the tiles based on the score
+        return min(200 + 5 * score, 600) # AT: means start at 200 and increase by 5 for every score but max out at 600
 
-def add_new_tile(): #adds a new tile to the game
-    if len(tile_group) == 0: #if there are no tiles on the screen, the new tile will be placed just above the screen
-        y = -TILE_HEIGHT #if there are no tiles on the screen, the new tile will be placed just above the screen
-        last_column = -1 #last column is set to -1 so that the first tile can be placed in any column
+def add_new_tile(): # AT: adds a new tile to the game
+    if len(tile_group) == 0: # AT: if there are no tiles on the screen, the new tile will be placed just above the screen
+        y = -TILE_HEIGHT # AT: if there are no tiles on the screen, the new tile will be placed just above the screen
+        last_column = -1 # AT: last column is set to -1 so that the first tile can be placed in any column
     else:
-        last = tile_group.sprites()[-1] #gets the last tile that was added to the game
-        y = last.rect.top - TILE_HEIGHT #the new tile will be placed just above the last tile
-        last_column = last.rect.x // TILE_WIDTH #gets the column of the last tile that was added to the game
+        last = tile_group.sprites()[-1] # AT: gets the last tile that was added to the game
+        y = last.rect.top - TILE_HEIGHT # AT: the new tile will be placed just above the last tile
+        last_column = last.rect.x // TILE_WIDTH # AT: gets the column of the last tile that was added to the game
 
-    column = random.randint(0, 3) #randomly chooses a column for the new tile to be placed in
+    column = random.randint(0, 3) # AT: randomly chooses a column for the new tile to be placed in
     while column == last_column:
         column = random.randint(0, 3)
 
     tile_group.add(Tile(column * TILE_WIDTH, y, win))
-def get_lowest_tile(tile_group): #returns the lowest tile that is still alive
-    lowest = None #nothing found yet
-    for tile in tile_group: #goes through every tile one at a time.
-        if tile.alive: #skips the tiles that we already hit
-            if lowest is None or tile.rect.y > lowest.rect.y: #If we haven’t picked one yet, or this tile is lower down than the one we picked
+def get_lowest_tile(tile_group): # AT: returns the lowest tile that is still alive
+    lowest = None # AT: nothing found yet
+    for tile in tile_group: # AT: goes through every tile one at a time.
+        if tile.alive: # AT: skips the tiles that we already hit
+            if lowest is None or tile.rect.y > lowest.rect.y: # AT: If we haven’t picked one yet, or this tile is lower down than the one we picked
                 lowest = tile
     return lowest
 
@@ -239,7 +243,7 @@ def get_lowest_tile(tile_group): #returns the lowest tile that is still alive
 score_font = pygame.font.SysFont(None, 32)
 
 def handle_arrow_key(key):
-    global score, high_score, game_over, notes_counts
+    global score, high_score, game_over, music_stop_time
     pressed_column = KEY_TO_COLUMN[key]
     target_tile = get_lowest_tile(tile_group)
     if target_tile is None:
@@ -251,10 +255,9 @@ def handle_arrow_key(key):
         text_group.add(Text("+1", target_tile.rect.center))
         if score > high_score:
             high_score = score
-        # HB: play the next note of the song on every hit
-        note = notes_lists[notes_counts]
-        play_note(f"Sounds/{note}.ogg")
-        notes_counts = (notes_counts + 1) % len(notes_lists)
+        # AT: every hit lets the song play a little further
+        pygame.mixer.music.unpause()
+        music_stop_time = pygame.time.get_ticks() + SLICE_MS
     else:
         game_over = True
         # HB: buzzer for a wrong key
@@ -302,9 +305,13 @@ def draw_game_over():
 
 def reset_game():
 
-    global score, speed, game_over, home_page, game_page
+    global score, speed, game_over, home_page, game_page, music_stop_time
 
     score = 0
+    # AT: start the song over from the beginning, paused until the first hit
+    pygame.mixer.music.play(-1)
+    pygame.mixer.music.pause()
+    music_stop_time = 0
     speed = 0
     game_over = False
 
@@ -343,14 +350,20 @@ while running:
             # HB: M turns the sound on and off
             if event.key == pygame.K_m:
                 sound_on = not sound_on
+                # AT: mute with the volume instead of pausing, so it doesn't mess with the song playing on hits
                 if sound_on:
-                    pygame.mixer.music.unpause()
+                    pygame.mixer.music.set_volume(0.5)
                 else:
-                    pygame.mixer.music.pause()
+                    pygame.mixer.music.set_volume(0)
             # GB: D F J K only count during the game, after the countdown, before game over
             if event.key in KEY_TO_COLUMN and game_page and not game_over and time_counter.count == 0:
                 handle_arrow_key(event.key)
 
+
+    # AT: pause the song when its bit is over, or right away on game over
+    if music_stop_time and (pygame.time.get_ticks() > music_stop_time or game_over):
+        pygame.mixer.music.pause()
+        music_stop_time = 0
 
     # ---------- DRAW BACKGROUND ----------
     win.blit(background, (0, 0))   # DM: background image
@@ -375,13 +388,13 @@ while running:
 
         # AT: move the tiles, add new ones, and end the game if an unhit tile reaches the bottom
         if len(tile_group) == 0:
-            add_new_tile() #when the game starts and there are no tiles yet this makes the new one.
-        for tile in tile_group: #for every tile that there is it moves it down, the tile class is being used here.
+            add_new_tile() # AT: when the game starts and there are no tiles yet this makes the new one.
+        for tile in tile_group: # AT: for every tile that there is it moves it down, the tile class is being used here.
             tile.update(speed)
-            if tile.alive and tile.rect.bottom >= HEIGHT and not game_over: #if the tile wasn't hit and hits the bottom turns the tile red and ends the game.
+            if tile.alive and tile.rect.bottom >= HEIGHT and not game_over: # AT: if the tile wasn't hit and hits the bottom turns the tile red and ends the game.
                 tile.color = (255, 0, 0)
                 game_over = True
-        if tile_group.sprites()[-1].rect.top + speed >= 0: #if the new tile is about to slide onto the screen add a new tile right above.
+        if tile_group.sprites()[-1].rect.top + speed >= 0: # AT: if the new tile is about to slide onto the screen add a new tile right above.
             add_new_tile()
         # HB: "+1" pop-ups float up and fade
         text_group.update()

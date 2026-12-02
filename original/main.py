@@ -171,7 +171,7 @@ while running:
 			home_page = False
 			game_page = True
 
-			# AT: When Start is clicked, make the very first tile in a random column (0-3).
+			# AT: When Start is clicked, make the first tile in a random column (0-3).
 			#     It starts one tile-height above the screen (y = -TILE_HEIGHT) so it slides
 			#     in from the top instead of suddenly appearing.
 			x = random.randint(0, 3)
