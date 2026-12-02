@@ -1,5 +1,7 @@
-# Piano Tiles - CHE 120 group project
-# Based on pyGuru's "Piano Tiles Clone with pygame" tutorial, played with the arrow keys.
+# Waterloo Tiles - CHE 120 group project
+# A Piano Tiles game in Python (pygame), played with the arrow keys instead of the mouse.
+# Based on pyGuru's "Piano Tiles Clone with pygame" tutorial:
+#   https://github.com/pyGuru123/Python-Games/tree/master/Piano%20Tiles
 #
 # GROUP MEMBERS
 #   Darius Malich (DM)       GitHub: dmalich6-byte   window and screens
@@ -7,12 +9,8 @@
 #   Gurmanpal Banwait (GB)   GitHub: gurmy-b         arrow keys and score
 #   Harmanpal Banwait (HB)   GitHub: hbanwait120     sound and effects
 #
-# HOW TO USE THIS FILE
-# - Each member only adds code inside their own labelled section.
-# - Put big chunks of code in functions/classes in your section and just CALL them in the loop.
-#   Fewer changed lines in main.py = fewer merge conflicts.
-# - Don't rename the shared variables below without telling the group.
-#gurm
+# CONTROLS: SPACE = start, arrow keys = hit a column, R = replay, M = sound on/off, Q / ESC = quit
+
 import json
 import random
 import pygame
@@ -23,7 +21,8 @@ from pygame.transform import rotate
 pygame.init()
 
 # =============================================================================
-# SETTINGS (Darius) - shared numbers everyone uses
+# SETTINGS - Darius Malich (DM)
+# Window size, tile size, frame rate, colours, and which arrow key hits which column
 # =============================================================================
 SCREEN = WIDTH, HEIGHT = 600, 700
 TILE_WIDTH = WIDTH // 4
@@ -48,9 +47,9 @@ pygame.display.set_caption("Waterloo Tiles")
 clock = pygame.time.Clock()
 
 # =============================================================================
-# IMAGES & FONTS (Darius)
+# IMAGES & FONTS - Darius Malich (DM)
+# Background, piano picture, red game-over overlay and the three fonts
 # =============================================================================
-# Load Assets/ images and Fonts/ here (Part 1 and Part 5)
 background = pygame.image.load("Assets/bg.png")
 background = pygame.transform.scale(background, (WIDTH, HEIGHT))
 background2 = pygame.image.load("Assets/bg2.png")
@@ -71,10 +70,10 @@ start_img = pygame.transform.scale(start_img, (120, 40))
 start_rect = start_img.get_rect(center=(WIDTH//2, HEIGHT-80))
 
 # =============================================================================
-# SOUNDS & NOTES (Harmanpal)
+# SOUNDS & EFFECTS - Harmanpal Banwait (HB)
+# Buzzer and background music, plus the falling squares, 3-2-1 countdown and "+1" pop-ups
 # =============================================================================
-# Load notes.json, buzzer sound and background music here (Part 4)
-buzzer_sound = pygame.mixer.Sound("Sounds/piano-buzzer.mp3") 
+buzzer_sound = pygame.mixer.Sound("Sounds/piano-buzzer.mp3")
 pygame.mixer.music.load("Sounds/piano-bgmusic.mp3")
 pygame.mixer.music.set_volume(0.5)  #This sets the volume of the background music to a value from 0-1
 pygame.mixer.music.play(-1)  #This causes the bg music to loop infinetly until the game is closed
@@ -84,6 +83,7 @@ replay_img = pygame.image.load('Assets/replay.png')
 sound_on_img = pygame.image.load('Assets/soundOnBtn.png')
 sound_off_img = pygame.image.load('Assets/soundOffBtn.png')
 
+# Square: a see-through square that falls and spins in the background
 class Square(pygame.sprite.Sprite):
     def __init__(self):
         super().__init__()
@@ -104,6 +104,7 @@ class Square(pygame.sprite.Sprite):
         rotated_surface = pygame.transform.rotate(self.surface, self.angle)
         win.blit(rotated_surface, rotated_surface.get_rect(center=self.rect.center))
 
+# Counter: the 3-2-1 countdown shown before the tiles start moving
 class Counter:
     def __init__(self):
         self.reset()
@@ -122,6 +123,7 @@ class Counter:
             win.blit(img, img.get_rect(center=(WIDTH//2, HEIGHT//2)))
 time_counter = Counter()
 
+# Text: the "+1" that floats up and fades out when a tile is hit
 class Text(pygame.sprite.Sprite):
     def __init__(self, text, center, colour = WHITE):
         super(). __init__()
@@ -138,17 +140,18 @@ class Text(pygame.sprite.Sprite):
         win.blit(self.image, self.rect)
 
 
+# =============================================================================
+# GROUPS - Auon Tippu (AT) and Harmanpal Banwait (HB)
+# Sprite groups, so every tile / pop-up / square can be moved and drawn with one call
+# =============================================================================
+tile_group = pygame.sprite.Group()     # AT: the falling piano tiles
+text_group = pygame.sprite.Group()     # HB: "+1" pop-ups
+square_group = pygame.sprite.Group()   # HB: background squares
+
 
 # =============================================================================
-# GROUPS (Auon + Harmanpal)
-# =============================================================================
-tile_group = pygame.sprite.Group()     # Auon
-text_group = pygame.sprite.Group()     # Harmanpal ("+1" pop-ups)
-square_group = pygame.sprite.Group()   # Harmanpal (background squares)
-
-
-# =============================================================================
-# SHARED GAME VARIABLES - everyone reads these, don't rename them
+# SHARED GAME VARIABLES
+# Score, tile speed, which screen is showing, and whether the sound is on
 # =============================================================================
 score = 0
 high_score = 0
@@ -161,7 +164,9 @@ sound_on = True
 
 
 # =============================================================================
-# FUNCTIONS
+# SOUND HELPERS - Harmanpal Banwait (HB)
+# Play the buzzer or a piano note, but only when the sound is turned on
+# =============================================================================
 def play_buzzer():
     if not sound_on:
         return
@@ -170,9 +175,11 @@ def play_note(notePath):
     if not sound_on:
         return
     pygame.mixer.Sound(notePath).play()
-# =============================================================================
 
-# --- Auon Tippu (AT): tiles ---
+# =============================================================================
+# TILES - Auon Tippu (AT)
+# The Tile class, tile speed, adding new tiles with no gaps, and finding the next tile to hit
+# =============================================================================
 class Tile(pygame.sprite.Sprite): #creates an object called tile that is a sprite and everything below is a function that is part of the tile class
     def __init__(self, x, y, win): # __init__ runs whenever a new tile is created x and y are the coordinates of the tile and win is the window that the tile will be drawn on
         super().__init__() #this runs the pygame setup first so that the tile can be drawn on the window
@@ -225,27 +232,10 @@ def get_lowest_tile(tile_group): #returns the lowest tile that is still alive
     return lowest
 
 
-
-# --- Gurmanpal Banwait (GB): arrow keys and score ---
-# =====================  BLUEPRINT FOR GURMANPAL BANWAIT (GB)  =====================
-# Fill in each STEP below in order. The hints tell you WHAT to use,
-# you write the actual code. Run `python main.py` after every step.
-#
-# How to test: temporarily set game_page = True (SHARED GAME VARIABLES),
-# run the game and press the arrow keys. Set it back to False before pushing.
-#
-# Things you can use (already written by others):
-#   KEY_TO_COLUMN          dictionary: arrow key -> column number 0-3 (SETTINGS, top of file)
-#   get_lowest_tile(...)   Auon's function: gives the tile to hit next, or None
-#   tile.alive             True = not hit yet, False = hit (turns grey)
-#   tile.rect.x            the tile's x position in pixels
-#   TILE_WIDTH             width of one column in pixels (72)
-#   score, high_score, game_over   shared variables
-# =====================================================================
-
-# STEP A: make a font for the score text (only once, so it goes here, NOT in the loop).
-#   Hint: pygame.font.SysFont(None, 32) makes a basic font at size 32.
-#   Save it in a variable, for example called score_font.
+# =============================================================================
+# ARROW KEYS & SCORE - Gurmanpal Banwait (GB)
+# Turns an arrow key press into a hit or a miss, and keeps track of the score and high score
+# =============================================================================
 score_font = pygame.font.SysFont(None, 32)
 
 def handle_arrow_key(key):
@@ -261,54 +251,20 @@ def handle_arrow_key(key):
         text_group.add(Text("+1", target_tile.rect.center))
         if score > high_score:
             high_score = score
-            # Harmanpal: play note and +1 here
+        # HB: play the next note of the song on every hit
         note = notes_lists[notes_counts]
         play_note(f"Sounds/{note}.ogg")
         notes_counts = (notes_counts + 1) % len(notes_lists)
     else:
         game_over = True
-        # Harmanpal: buzzer here
+        # HB: buzzer for a wrong key
         play_buzzer()
-    # This runs every time the player presses an arrow key.
-    # `key` tells you WHICH arrow was pressed (pygame.K_LEFT, K_DOWN, K_UP or K_RIGHT).
-
-    # STEP 1: You're going to CHANGE score, high_score and game_over in here.
-    #   Hint: Python needs one line starting with the word `global` followed by those 3 names.
-
-    # STEP 2: Turn the key into a column number (0, 1, 2 or 3).
-    #   Hint: look `key` up in the KEY_TO_COLUMN dictionary, like dictionary[key].
-    #   Save it in a variable, for example pressed_column.
-
-    # STEP 3: Get the tile the player is supposed to hit right now.
-    #   Hint: Auon's get_lowest_tile function. It needs tile_group passed in.
-    #   Save it in a variable, for example target.
-
-    # STEP 4: If there's no tile to hit (target is None), stop here.
-    #   Hint: an `if` with `return` inside it ends the function early.
-
-    # STEP 5: Work out which column the target tile is in.
-    #   Hint: divide the tile's x position by TILE_WIDTH using // (whole-number division).
-    #   Save it in a variable, for example target_column.
-
-    # STEP 6: Compare pressed_column and target_column with if / else.
-    #   If they MATCH (right key):
-    #     - mark the target tile as hit   (Hint: its alive attribute)
-    #     - add 1 to score                (Hint: += )
-    #     - if score is now bigger than high_score, make high_score equal score
-    #     - add this comment for Harmanpal:  # Harmanpal: play note and +1 here
-    #   If they DON'T match (wrong key):
-    #     - end the game                  (Hint: game_over)
-    #     - add this comment for Harmanpal:  # Harmanpal: buzzer here
-
-       # delete this line once you've written your steps above
-
-# When it works:
-#   - right arrow on the right column -> tile turns grey, score goes up
-#   - wrong arrow -> game ends
-#   - pressing keys on the home page or after game over does nothing (see STEP 7 in the loop)
 
 
-# --- Harmanpal Banwait (HB): sound and effects ---
+# =============================================================================
+# SONG NOTES - Harmanpal Banwait (HB)
+# Loads the songs from notes.json and uses song 1
+# =============================================================================
 
 
 with open('notes.json') as file: #This calls upon/opens the json file containing the lists
@@ -317,7 +273,10 @@ notes_lists = notes_dict['1'] #This creates a variable which calls upon a certai
 notes_counts = 0
 pygame.mixer.set_num_channels(len(notes_lists)) #This sets the number of channels to the length of the list so that all notes can be played at once
 
-# --- Darius Malich (DM): screens ---
+# =============================================================================
+# SCREENS - Darius Malich (DM)
+# Home page, game over screen, and resetting everything for a replay
+# =============================================================================
 
 def draw_home_page():
     win.blit(background, (0, 0))
@@ -333,7 +292,7 @@ def draw_home_page():
     start_text = text_font.render("Press SPACE to start", True, BLACK)
     win.blit(start_text, (WIDTH//2 - start_text.get_width() // 2, 400))
 
-def draw_game_over(): 
+def draw_game_over():
 
     game_over_text = title_font.render("Game Over", True, BLACK)
     win.blit(game_over_text, (WIDTH//2 - game_over_text.get_width() // 2, 40))
@@ -342,7 +301,7 @@ def draw_game_over():
     win.blit(replay, (WIDTH//2 - replay.get_width() // 2, 300))
 
 def reset_game():
-    
+
     global score, speed, game_over, home_page, game_page
 
     score = 0
@@ -355,10 +314,9 @@ def reset_game():
     game_page = True
 
 
-
-
 # =============================================================================
-# MAIN GAME LOOP (Darius owns the structure; others add ONE-LINE calls)
+# MAIN GAME LOOP - runs 30 times a second
+# Loop structure by Darius Malich (DM); each part is labelled with whose code it is
 # =============================================================================
 running = True
 while running:
@@ -372,64 +330,50 @@ while running:
             if event.key in (pygame.K_ESCAPE, pygame.K_q):
                 running = False
 
-            # Darius: SPACE starts the game from the home page
+            # DM: SPACE starts the game from the home page
             if event.key == pygame.K_SPACE:
                 running == True
                 home_page = False
                 game_page = True
 
-            # Darius: R replays after game over
+            # DM: R replays after game over
             if event.key == pygame.K_r:
                 reset_game()
 
-            # Harmanpal: M toggles sound
+            # HB: M turns the sound on and off
             if event.key == pygame.K_m:
                 sound_on = not sound_on
                 if sound_on:
                     pygame.mixer.music.unpause()
                 else:
                     pygame.mixer.music.pause()
-            # Gurmanpal, STEP 7: call handle_arrow_key here, but ONLY when ALL of these are true:
-            #   - the key is an arrow key        (Hint: event.key in KEY_TO_COLUMN)
-            #   - the game page is showing       (Hint: game_page)
-            #   - the game is NOT over           (Hint: not game_over)
-            #   - later: the 3-2-1 countdown is finished (ask Harmanpal what to check)
-            # Hint: ONE `if` line with `and` between the conditions, then call the
-            # function on the next line and give it event.key
+            # GB: arrow keys only count during the game, after the countdown, before game over
             if event.key in KEY_TO_COLUMN and game_page and not game_over and time_counter.count == 0:
                 handle_arrow_key(event.key)
-    
 
 
     # ---------- DRAW BACKGROUND ----------
-    win.blit(background, (0, 0))   # Darius: replace with the background image
-    # Harmanpal: update the falling background squares here
+    win.blit(background, (0, 0))   # DM: background image
+    # HB: falling background squares
     if random.random() < 0.05:
         square_group.add(Square())
-    square_group.update()  
-    
+    square_group.update()
 
-    # ---------- HOME PAGE (Darius) ----------
+
+    # ---------- HOME PAGE (DM) ----------
     if home_page:
         draw_home_page()
 
     # ---------- GAME PAGE ----------
     if game_page:
-        # Harmanpal: 3-2-1 countdown
+        # HB: 3-2-1 countdown (starts again after game over)
         if game_over:
             time_counter.reset()
         else:
             time_counter.update()
-        
-
-            
-            
-           
 
 
-
-
-        # Auon: move tiles, spawn new tiles, check if a tile reached the bottom
+        # AT: move the tiles, add new ones, and end the game if an unhit tile reaches the bottom
         if len(tile_group) == 0:
             add_new_tile() #when the game starts and there are no tiles yet this makes the new one.
         for tile in tile_group: #for every tile that there is it moves it down, the tile class is being used here.
@@ -439,38 +383,34 @@ while running:
                 game_over = True
         if tile_group.sprites()[-1].rect.top + speed >= 0: #if the new tile is about to slide onto the screen add a new tile right above.
             add_new_tile()
-        # Harmanpal: update "+1" text pop-ups
+        # HB: "+1" pop-ups float up and fade
         text_group.update()
-        # Gurmanpal, STEP 8: draw the score and high score at the top.
-        #   1. Turn text into a picture:  your_font.render(text, True, WHITE)
-        #      The text should say e.g. "Score: 5". Hint: an f-string like f"Score: {score}"
-        #   2. Stamp the picture on the window:  win.blit(picture, (x, y))
-        #      Try (10, 10) for the score and (180, 10) for the high score.
-        #   Do both for score AND high_score (4 lines total).
+        # GB: score and high score at the top of the screen
         score_text = score_font.render(f"Score:{score}", True, WHITE)
         high_score_text = score_font.render(f"High Score:{high_score}", True, WHITE)
         win.blit(score_text,(10,10))
         win.blit(high_score_text,(180,10))
 
-        # column lines
+        # lines between the 4 columns
         for i in range(4):
             pygame.draw.line(win, WHITE, (TILE_WIDTH * i, 0), (TILE_WIDTH * i, HEIGHT), 1)
 
-        # Auon: speed = int(get_speed(score) * (FPS / 1000))
+        # AT: tiles speed up as the score goes up (pixels moved per frame)
         speed = int(get_speed(score) * (FPS / 1000))
 
+        # HB: tiles stay still during the countdown
         if time_counter.count > 0:
             speed = 0
 
         if game_over:
             speed = 0
+            # HB: red flash when the game ends
             if overlay_counter <20:
                 overlay_counter += 1
                 if overlay_counter % 3 == 0:
                     win.blit(red_overlay, (0, 0))
-            # Harmanpal: flashing red overlay
-            
-            # Darius: 
+
+            # DM: game over screen
             draw_game_over()
 
     # ---------- UPDATE SCREEN ----------
