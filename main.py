@@ -44,7 +44,7 @@ KEY_TO_COLUMN = {
 }
 
 win = pygame.display.set_mode(SCREEN)
-pygame.display.set_caption("Piano Tiles")
+pygame.display.set_caption("Waterloo Tiles")
 clock = pygame.time.Clock()
 
 # =============================================================================
@@ -326,7 +326,7 @@ def draw_home_page():
     win.blit(piano_img, (WIDTH//2 - piano_img.get_width() // 2, 100))
 
     # Draw title
-    title = title_font.render("Piano Tiles", True, BLACK)
+    title = title_font.render("Waterloo Tiles", True, BLACK)
     win.blit(title, (WIDTH//2 - title.get_width() // 2, 30))
 
     # Draw instructions
