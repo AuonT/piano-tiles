@@ -263,7 +263,7 @@ def handle_arrow_key(key):
             high_score = score
             # Harmanpal: play note and +1 here
         note = notes_lists[notes_counts]
-        play_note(f"Sounds/{note}.mp3")
+        play_note(f"Sounds/{note}.ogg")
         notes_counts = (notes_counts + 1) % len(notes_lists)
     else:
         game_over = True
