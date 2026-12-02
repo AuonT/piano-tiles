@@ -1,15 +1,15 @@
 # Waterloo Tiles - CHE 120 group project
-# A Piano Tiles game in Python (pygame), played with the arrow keys instead of the mouse.
+# A Piano Tiles game in Python (pygame), played with the D, F, J and K keys instead of the mouse.
 # Based on pyGuru's "Piano Tiles Clone with pygame" tutorial:
 #   https://github.com/pyGuru123/Python-Games/tree/master/Piano%20Tiles
 #
 # GROUP MEMBERS
 #   Darius Malich (DM)       GitHub: dmalich6-byte   window and screens
 #   Auon Tippu (AT)          GitHub: AuonT           tiles
-#   Gurmanpal Banwait (GB)   GitHub: gurmy-b         arrow keys and score
+#   Gurmanpal Banwait (GB)   GitHub: gurmy-b         keys and score
 #   Harmanpal Banwait (HB)   GitHub: hbanwait120     sound and effects
 #
-# CONTROLS: SPACE = start, arrow keys = hit a column, R = replay, M = sound on/off, Q / ESC = quit
+# CONTROLS: SPACE = start, D F J K = hit a column, R = replay, M = sound on/off, Q / ESC = quit
 
 import json
 import random
@@ -22,7 +22,7 @@ pygame.init()
 
 # =============================================================================
 # SETTINGS - Darius Malich (DM)
-# Window size, tile size, frame rate, colours, and which arrow key hits which column
+# Window size, tile size, frame rate, colours, and which key hits which column
 # =============================================================================
 SCREEN = WIDTH, HEIGHT = 600, 700
 TILE_WIDTH = WIDTH // 4
@@ -34,12 +34,12 @@ BLACK = (0, 0, 0)
 GRAY = (75, 75, 75)
 BLUE = (30, 144, 255)
 
-# Arrow keys -> column number (0 = far left, 3 = far right)
+# D F J K keys -> column number (D = far left, K = far right)
 KEY_TO_COLUMN = {
-    pygame.K_LEFT: 0,
-    pygame.K_DOWN: 1,
-    pygame.K_UP: 2,
-    pygame.K_RIGHT: 3,
+    pygame.K_d: 0,
+    pygame.K_f: 1,
+    pygame.K_j: 2,
+    pygame.K_k: 3,
 }
 
 win = pygame.display.set_mode(SCREEN)
@@ -233,8 +233,8 @@ def get_lowest_tile(tile_group): #returns the lowest tile that is still alive
 
 
 # =============================================================================
-# ARROW KEYS & SCORE - Gurmanpal Banwait (GB)
-# Turns an arrow key press into a hit or a miss, and keeps track of the score and high score
+# KEYS & SCORE - Gurmanpal Banwait (GB)
+# Turns a D/F/J/K key press into a hit or a miss, and keeps track of the score and high score
 # =============================================================================
 score_font = pygame.font.SysFont(None, 32)
 
@@ -347,7 +347,7 @@ while running:
                     pygame.mixer.music.unpause()
                 else:
                     pygame.mixer.music.pause()
-            # GB: arrow keys only count during the game, after the countdown, before game over
+            # GB: D F J K only count during the game, after the countdown, before game over
             if event.key in KEY_TO_COLUMN and game_page and not game_over and time_counter.count == 0:
                 handle_arrow_key(event.key)
 
