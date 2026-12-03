@@ -240,25 +240,25 @@ def get_lowest_tile(tile_group): # AT: returns the lowest tile that is still ali
 # KEYS & SCORE - Gurmanpal Banwait (GB)
 # Turns a D/F/J/K key press into a hit or a miss, and keeps track of the score and high score
 # =============================================================================
-score_font = pygame.font.SysFont(None, 32)
+score_font = pygame.font.SysFont(None, 32) #GB:score font
 
-def handle_arrow_key(key):
-    global score, high_score, game_over, music_stop_time
-    pressed_column = KEY_TO_COLUMN[key]
-    target_tile = get_lowest_tile(tile_group)
-    if target_tile is None:
+def handle_arrow_key(key): #GB: This Function handles the key press inputs and checks if the correct key was pressed
+    global score, high_score, game_over, music_stop_time # GB: Handles the key press and updates the score, highscore, game_over variables, and music_stop_time variable to pause the music.
+    pressed_column = KEY_TO_COLUMN[key]# GB: gets the column number fo the key pressed
+    target_tile = get_lowest_tile(tile_group)# GB: gets the lowest tiles on the page that is still tied
+    if target_tile is None: # GB: if there's no tile on the screen the input is ignored
         return
-    target_column = target_tile.rect.x//TILE_WIDTH
-    if pressed_column == target_column:
+    target_column = target_tile.rect.x//TILE_WIDTH # GB: this gets the column number fo the lowest alive tile 
+    if pressed_column == target_column: # GB: if the key pressed matches the column of the lowest alive tile it switches the bool to false and "kills" the tile
         target_tile.alive = False
-        score += 1
-        text_group.add(Text("+1", target_tile.rect.center))
-        if score > high_score:
+        score += 1 #GB: once killed the score inreases by 1
+        text_group.add(Text("+1", target_tile.rect.center)) #Gb: addsa "+1" pop up effect once clicked
+        if score > high_score: #the score overwrite function checks if the new score is higher than the high score and overwites it if it is.
             high_score = score
         # AT: every hit lets the song play a little further
         pygame.mixer.music.unpause()
         music_stop_time = pygame.time.get_ticks() + SLICE_MS
-    else:
+    else: # GB: if the correct key is not pressed the game ends and the buzzer plays.
         game_over = True
         # HB: buzzer for a wrong key
         play_buzzer()
