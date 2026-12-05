@@ -32,26 +32,32 @@ TILE_WIDTH = WIDTH // 4
 # AT: How tall each tile is. 130 px means about 4 tiles fit on the 512 px screen.
 TILE_HEIGHT = 130
 
+# DM: This checks the device's screen resolution that the game is running on
 info = pygame.display.Info()
 width = info.current_w
 height = info.current_h
 
+# DM: This checks to see if the user is playing the game on a mobile device or computer based on the screen width
 if width >= height:
 	win = pygame.display.set_mode(SCREEN, pygame.NOFRAME)
 else:
 	win = pygame.display.set_mode(SCREEN, pygame.NOFRAME | pygame.SCALED | pygame.FULLSCREEN)
 
+# DM: This sets the game's framerate
 clock = pygame.time.Clock()
 FPS = 30
 
 # COLORS *********************************************************************
 
+# DM: This initializes the RGB colours to be used for assets in the game
 WHITE = (255, 255, 255)
 GRAY = (75, 75, 75)
 BLUE = (30, 144, 255)
 
 # IMAGES *********************************************************************
 
+# DM: This initializes the assets that will be used in the game such as 
+# 	  the background, title, start and stop button, and the game over red screen
 bg_img = pygame.image.load('Assets/bg.png')
 bg_img = pygame.transform.scale(bg_img, (WIDTH, HEIGHT))
 
@@ -128,6 +134,7 @@ speed = 0
 clicked = False
 pos = None
 
+# DM: when the game is first opened it sets the home page to be visible and the game sound on 
 home_page = True
 game_page = False
 game_over = False
@@ -136,6 +143,7 @@ sound_on = True
 count = 0
 overlay_index = 0
 
+# DM: sets the game state to running when it is first opened
 running = True
 while running:
 	# GB: While the game loop is running, pos is set to none so that the postion of the mouse is reset once the loop ends
@@ -147,6 +155,7 @@ while running:
 			square_group.add(square)
 			counter = 0
 
+	# DM: This draws the background imagewith the columns that is visible on every screen in the game
 	win.blit(bg_img, (0,0))
 	square_group.update()
 
@@ -163,6 +172,7 @@ while running:
 			pos = event.pos
 
 	if home_page:
+		# DM: if the game state is homepage, draw the home page
 		win.blit(piano_img, (WIDTH//8, HEIGHT//8))
 		win.blit(start_img, start_rect)
 		win.blit(title_img, (WIDTH // 2 - title_img.get_width() / 2 + 10, 300))
