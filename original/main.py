@@ -143,7 +143,7 @@ while running:
 
 	count += 1
 	if count % 100 == 0:
-			square = Square(win)
+			square = Square(win) 
 			square_group.add(square)
 			counter = 0
 
@@ -181,9 +181,9 @@ while running:
 			# GB: Once the game page loads, the pos is reset to none so that the tile is not hit by the same mouse click that hit start
 			pos = None
 
-			notes_list = notes_dict['2'] # HB: 
-			note_count = 0
-			pygame.mixer.set_num_channels(len(notes_list))
+			notes_list = notes_dict['2'] # HB: gets the list of notes from the notes dictionary using the index 2 (first set of notes) to start the game with 
+			note_count = 0 # HB: sets the note count to 0 so that the first note in the list is played first
+			pygame.mixer.set_num_channels(len(notes_list)) # HB: sets the number of the channels for the mixer to the lengths of the notes list so all notes can be played without lag
 
 	if game_page:
 		time_counter.update()
@@ -205,12 +205,12 @@ while running:
 							
 							
 							note = notes_list[note_count].strip() # HB: gets notes from the notes list and removes whitespaces 
-							th = Thread(target=play_notes, args=(f'Sounds/{note}.ogg', ))
-							th.start()
-							th.join()
-							note_count = (note_count + 1) % len(notes_list)
+							th = Thread(target=play_notes, args=(f'Sounds/{note}.ogg', )) # HB: creates a thread to play the note so that it does not block the main game loop, resulting in lag
+							th.start() # HB: starts the thread to play the note
+							th.join() # HB: waits for the thread to finish playing the note before continuning the game loop
+							note_count = (note_count + 1) % len(notes_list) # HB: increments the note count so that the next note is played on the next tile hit, looing back to the start of the list when end is reached
 
-							tpos = tile.rect.centerx - 10, tile.rect.y
+							tpos = tile.rect.centerx - 10, tile.rect.y 
 							text = Text('+1', score_font, tpos, win)
 							text_group.add(text)
 						# GB: Once the tile hitting sequence is complete the pos variable resets and the loop continues from the top
@@ -227,7 +227,7 @@ while running:
 						game_over = True
 			# GB: If the pos variable is not none and the game is not over this means a tile was not hit and game is over.
 			# the buzzer sound is played and the game over variable is set to true
-			if pos:
+			if pos: 
 				buzzer_fx.play()
 				game_over = True
 
@@ -243,7 +243,7 @@ while running:
 					t = Tile(x * TILE_WIDTH, y, win)
 					tile_group.add(t)
 
-			text_group.update(speed)
+			text_group.update(speed) 
 			img1 = score_font.render(f'Score : {score}', True, WHITE)
 			win.blit(img1, (70 - img1.get_width() / 2, 10))
 			img2 = score_font.render(f'High : {high_score}', True, WHITE)
@@ -259,22 +259,22 @@ while running:
 				# AT: Freeze every tile in place once the game is over.
 				speed = 0
 
-				if overlay_index > 20:
-					win.blit(overlay, (0,0))
-
+				if overlay_index > 20: # HB: after 20 frames of the game over, the overlay is drawn to the screen and the game over screen is displayed
+					win.blit(overlay, (0,0)) # HB: draws the overlay to the screen
+				
 					img1 = gameover_font.render('Game over', True, WHITE)
 					img2 = score_font.render(f'Score : {score}', True, WHITE)
 					win.blit(img1, (WIDTH // 2 - img1.get_width() / 2, 180))
 					win.blit(img2, (WIDTH // 2 - img2.get_width() / 2, 250))
 
-					if close_btn.draw(win):
-						running = False
+					if close_btn.draw(win): # HB: if the close button is clicked, the game is excited
+						running = False # HB: sets the running variable to false which exits the game loop and closes the game
 
-					if replay_btn.draw(win):
-						index = random.randint(1, len(notes_dict))
-						notes_list = notes_dict[str(index)]
-						note_count = 0
-						pygame.mixer.set_num_channels(len(notes_list))
+					if replay_btn.draw(win): # HB: if the replay button is clicked, the game is reset and a new round starts
+						index = random.randint(1, len(notes_dict)) # HB: gets a random index from the notes dictionary to select a new set of notes for the new round
+						notes_list = notes_dict[str(index)] # HB: gets the list of notes from the notes dictionary using the random index
+						note_count = 0 # HB: resets the note count to 0 so that the first note in the new list is played first
+						pygame.mixer.set_num_channels(len(notes_list)) # HB: sets the number of channels for the mixer to the lengths of the new notes list so all notes can be played without lag
 
 						text_group.empty()
 						# AT: Replay: delete all the old tiles so the new round starts with an empty screen.
@@ -284,7 +284,7 @@ while running:
 						overlay_index = 0
 						game_over = False
 
-						time_counter = Counter(win, gameover_font)
+						time_counter = Counter(win, gameover_font) # HB: resets the countdown timer so that the new round starts with a 3-2-1 countdown
 
 						# AT: Replay: start the new round with one tile in a random column above the screen,
 						#     the same way the game first starts.
@@ -292,18 +292,18 @@ while running:
 						t = Tile(x * TILE_WIDTH, -TILE_HEIGHT, win)
 						tile_group.add(t)
 
-					if sound_btn.draw(win):
-						sound_on = not sound_on
+					if sound_btn.draw(win): # HB: if the sound button is clicked, the sound_on variable is toggled and the button image is updated to reflect the new state
+						sound_on = not sound_on # HB: reverses the sound_on variable so it goes from true to false and vice versa
 				
-						if sound_on:
-							sound_btn.update_image(sound_on_img)
-							pygame.mixer.music.play(loops=-1)
+						if sound_on: # HB: if the sound is turned on, the button image is updated to the sound on image and the bg music is played
+							sound_btn.update_image(sound_on_img) # HB: updates the button image to the sound on image
+							pygame.mixer.music.play(loops=-1) # HB: plays the bg music in a loop until game is exited or paused
 						else:
-							sound_btn.update_image(sound_off_img)
-							pygame.mixer.music.stop()
+							sound_btn.update_image(sound_off_img) # HB: updates the button image to the sound off image
+							pygame.mixer.music.stop() # HB: stops the bg music from playing
 				else:
-					overlay_index += 1
-					if overlay_index % 3 == 0:
+					overlay_index += 1 # HB: increases the overlay_index by 1 so that the overlay is drawn after 20 frames of game over
+					if overlay_index % 3 == 0: # HB: every 3 frames the overlay is drawn to create the flashing effect
 						win.blit(overlay, (0,0))
 
 	pygame.draw.rect(win, BLUE, (0,0, WIDTH, HEIGHT), 2)
