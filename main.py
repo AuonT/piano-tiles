@@ -92,59 +92,59 @@ sound_on_img = pygame.image.load('Assets/soundOnBtn.png')
 sound_off_img = pygame.image.load('Assets/soundOffBtn.png')
 
 # Square: a see-through square that falls and spins in the background
-class Square(pygame.sprite.Sprite):
-    def __init__(self):
-        super().__init__()
-        size = random.randint(10,30)
-        self.surface = pygame.Surface((size, size))
-        self.surface.fill(random.choice([WHITE, GRAY, BLUE]))
-        self.surface.set_alpha(120)
-        self.rect = self.surface.get_rect(center=(random.randint(0, WIDTH), -size))
-        self.fall_speed = random.randint(2, 5)
-        self.angle = 0
-        self.spin = random.choice([-3, -2, 2, 3])
-    def update(self):
-        self.rect.y += self.fall_speed
-        self.angle += self.spin
-        if self.rect.top > HEIGHT:
-            self.kill()
+class Square(pygame.sprite.Sprite): # HB: creates class called square that is a sprite
+    def __init__(self): # HB: this function runs when a new square is created
+        super().__init__() # HB: runs pygame set up first so first square can be drawn
+        size = random.randint(10,30) # HB: randomly selects size of square from parameters
+        self.surface = pygame.Surface((size, size)) # HB: creates blank rectangle which is the size of the square 
+        self.surface.fill(random.choice([WHITE, GRAY, BLUE])) # HB: randomly selects the colour of the square from predetermined colours
+        self.surface.set_alpha(120) # HB: sets the transparency of the square to 120
+        self.rect = self.surface.get_rect(center=(random.randint(0, WIDTH), -size)) # HB:randomly chooses x and y values for the square to be drawn on the screen
+        self.fall_speed = random.randint(2, 5) # HB: random speed of squares is selected
+        self.angle = 0 # HB: sets angle of the square to be 0 such that it can be rotated later
+        self.spin = random.choice([-3, -2, 2, 3]) # HB: chooses counter clockwise or clockwise rotation of the square while setting rotational speed
+    def update(self): # HB: this function runs every frame to update the square's position and rotation
+        self.rect.y += self.fall_speed # HB: moves square down the screen by the fall speed
+        self.angle += self.spin # HB: rotates the square by the spin speed
+        if self.rect.top > HEIGHT: # HB: if the square moves off the bottom of the screen, it is removed from the group
+            self.kill() # HB: removes said square
             return
-        rotated_surface = pygame.transform.rotate(self.surface, self.angle)
-        win.blit(rotated_surface, rotated_surface.get_rect(center=self.rect.center))
+        rotated_surface = pygame.transform.rotate(self.surface, self.angle) # HB: rotates the square by angle set earlier
+        win.blit(rotated_surface, rotated_surface.get_rect(center=self.rect.center)) # HB: draws the square on the screen at the new rotated angle and position
 
 # Counter: the 3-2-1 countdown shown before the tiles start moving
 class Counter:
-    def __init__(self):
-        self.reset()
+    def __init__(self): # HB: creates a counter object that is not a sprite, but used to keep track of countdown time
+        self.reset() # HB: resets countdown to 3 and last tick to none
     def reset(self):
         self.count = 3
         self.last_tick = None
-    def update(self):
-        now = pygame.time.get_ticks()
-        if self.last_tick is None:
-            self.last_tick = now
-        if self.count > 0 and now - self.last_tick >= 1000:
-            self.count -= 1
-            self.last_tick = now
-        if self.count > 0:
-            img = title_font.render(str(self.count), True, WHITE)
-            win.blit(img, img.get_rect(center=(WIDTH//2, HEIGHT//2)))
-time_counter = Counter()
+    def update(self): # HB: this function runs each frame, updating the countdown and drawing it on the screen if > 0
+        now = pygame.time.get_ticks() # HB: gets the current time in ms since start of game
+        if self.last_tick is None: # HB: if first frame of countdown is reached, last tick is set to now so that countdown can start
+            self.last_tick = now # HB: sets last tick to now so that countdown can start
+        if self.count > 0 and now - self.last_tick >= 1000: # HB: if countdown > 0 and 1 sec had passed since last tick, countdown is decreased by 1 and last tick is updated to now
+            self.count -= 1 # HB: decrease countdown by 1
+            self.last_tick = now # HB: updates the last tick to now
+        if self.count > 0: # HB: if countdown > 0, it is drawn on screen in the middle
+            img = title_font.render(str(self.count), True, WHITE) # HB: creates image of the countdown number to be drawn
+            win.blit(img, img.get_rect(center=(WIDTH//2, HEIGHT//2))) # HB: in the middle of the screen, countdown timer is now present and visible to player
+time_counter = Counter() # HB: time_counter is equal to the Counter class
 
 # Text: the "+1" that floats up and fades out when a tile is hit
-class Text(pygame.sprite.Sprite):
-    def __init__(self, text, center, colour = WHITE):
-        super(). __init__()
-        self.image = text_font.render(text, True, colour)
-        self.rect = self.image.get_rect(center=center)
+class Text(pygame.sprite.Sprite): # HB: creates class called text sprites
+    def __init__(self, text, center, colour = WHITE): # HB: when a new sprite is create, it is given the text to display, position, and colour
+        super(). __init__() # HB: sets up pygame so sprites may be drawn
+        self.image = text_font.render(text, True, colour) # HB: creates image of text to be drawn on the screen
+        self.rect = self.image.get_rect(center=center) # HB: sets position of the text to be drawn on the display
         self.alpha = 255
-    def update(self):
-        self.rect.y -= 4
-        self.alpha -= 12
-        if self.alpha <= 0:
-            self.kill()
+    def update(self): # HB: this runs each frame, moving the text up and fading it out until it it sremoved from the group
+        self.rect.y -= 4 # HB: moves the text up by 4 pixels each frame
+        self.alpha -= 12 # HB: decreases the alpha of the text by 12 each frame (fading it out)
+        if self.alpha <= 0: # HB: if the text is fully faded out, it is removed
+            self.kill() # HB: removes text from the group
             return
-        self.image.set_alpha(self.alpha)
+        self.image.set_alpha(self.alpha) # HB: sets the alpha of the text to a new value each frame
         win.blit(self.image, self.rect)
 
 
@@ -178,14 +178,14 @@ sound_on = True
 # SOUND HELPERS - Harmanpal Banwait (HB)
 # Play the buzzer or a piano note, but only when the sound is turned on
 # =============================================================================
-def play_buzzer():
+def play_buzzer(): # HB: Plays buzzer sound when a incorrect key is pressed, only if sound is on
     if not sound_on:
         return
     buzzer_sound.play()
-def play_note(notePath):
+def play_note(notePath): # HB: Plays a piano note when correct key is pressed, if sound is on
     if not sound_on:
-        return
-    pygame.mixer.Sound(notePath).play()
+        return # HB: if sound is off, it returns and does not play the note
+    pygame.mixer.Sound(notePath).play() # HB:plays the note from the path that it is passed, allowing for different notes from json to be played
 
 # =============================================================================
 # TILES - Auon Tippu (AT)
@@ -277,11 +277,11 @@ def handle_arrow_key(key): #GB: This Function handles the key press inputs and c
 # =============================================================================
 
 
-with open('notes.json') as file: #This calls upon/opens the json file containing the lists
-    notes_dict = json.load(file) #This creates a dictionary which stores the lists which contain song keys
-notes_lists = notes_dict['1'] #This creates a variable which calls upon a certain list from the previous dictionary
-notes_counts = 0
-pygame.mixer.set_num_channels(len(notes_lists)) #This sets the number of channels to the length of the list so that all notes can be played at once
+with open('notes.json') as file: # HB: This calls upon/opens the json file containing the lists
+    notes_dict = json.load(file) # HB: This creates a dictionary which stores the lists which contain song keys
+notes_lists = notes_dict['1'] # HB: This creates a variable which calls upon a certain list from the previous dictionary
+notes_counts = 0 # HB: This creates a variable which counts the number of notes in the list
+pygame.mixer.set_num_channels(len(notes_lists)) # HB: This sets the number of channels to the length of the list so that all notes can be played at once
 
 # =============================================================================
 # SCREENS - Darius Malich (DM)
@@ -368,8 +368,8 @@ while running:
                 reset_game()
 
             # HB: M turns the sound on and off
-            if event.key == pygame.K_m:
-                sound_on = not sound_on
+            if event.key == pygame.K_m: # HB: when m is pressed, it toggles the sound_on variable and sets the volume to zero
+                sound_on = not sound_on # HB: reverses the sound_on variable so it can go from true to false and vice versa
                 # AT: mute with the volume instead of pausing, so it doesn't mess with the song playing on hits
                 if sound_on:
                     pygame.mixer.music.set_volume(0.5)
@@ -388,9 +388,9 @@ while running:
     # ---------- DRAW BACKGROUND ----------
     win.blit(background, (0, 0))   # DM:: background image
     # HB: falling background squares
-    if random.random() < 0.05:
-        square_group.add(Square())
-    square_group.update()
+    if random.random() < 0.05: # HB: 5% chance of a new square being added each frame
+        square_group.add(Square()) # HB: adds a new square to the square group
+    square_group.update() # HB: updates the position of the squares in the group and draws them on the screen
 
 
     # ---------- HOME PAGE (DM:) ----------
@@ -402,10 +402,10 @@ while running:
     # DM: This saysthat if the game_page state is True, then the code should draw the game page
     if game_page == True:
         # HB: 3-2-1 countdown (starts again after game over)
-        if game_over:
-            time_counter.reset()
+        if game_over: # HB: if game over is true, it resets the countdown to 3, so that countdown can be seen again when the game restarts
+            time_counter.reset() #HB: resets the countdown to 3
         else:
-            time_counter.update()
+            time_counter.update() #HB: updates the countdown timer and draws it on the screen if it is greater than 0
 
 
         # AT: move the tiles, add new ones, and end the game if an unhit tile reaches the bottom
@@ -419,7 +419,7 @@ while running:
         if tile_group.sprites()[-1].rect.top + speed >= 0: # AT: if the new tile is about to slide onto the screen add a new tile right above.
             add_new_tile()
         # HB: "+1" pop-ups float up and fade
-        text_group.update()
+        text_group.update() # HB: updates the position and the alpha of the text in the group and draws them on the screen
         # GB: score and high score at the top of the screen
         score_text = score_font.render(f"Score:{score}", True, WHITE)
         high_score_text = score_font.render(f"High Score:{high_score}", True, WHITE)
@@ -434,15 +434,15 @@ while running:
         speed = int(get_speed(score) * (FPS / 1000))
 
         # HB: tiles stay still during the countdown
-        if time_counter.count > 0:
+        if time_counter.count > 0: # HB: if the countdown is greater than 0, the speed is put to 0, so tiles dont move during the countdown
             speed = 0
 
         if game_over:
             speed = 0
             # HB: red flash when the game ends
-            if overlay_counter <20:
-                overlay_counter += 1
-                if overlay_counter % 3 == 0:
+            if overlay_counter <20: # HB: for the first 20 frames of game over, the red overlay flashes on and off
+                overlay_counter += 1 # HB: increases the overlay_counter by 1 so that the overlay flashes 20 times
+                if overlay_counter % 3 == 0: # HB: every 3 frames the overlay is drawn to create the flashing effect
                     win.blit(red_overlay, (0, 0))
 
             # DM:: Draws game over screen
