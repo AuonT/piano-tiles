@@ -26,9 +26,9 @@ pygame.init()
 # =============================================================================
 # These set the base game properties for use in the game later DM:
 SCREEN = WIDTH, HEIGHT = 600, 700 # DM: This sizes the GUI or Screen that the game will be on (basically the game window) 
-TILE_WIDTH = WIDTH // 4 # DM: This sets the game title width so that it fits nealy ono the screen screen 
-TILE_HEIGHT = 130 # DM: This sets how tall the game title will be 
-FPS = 30 # DM: The FPS value will be used later as ow often game values areupdated per second 
+TILE_WIDTH = WIDTH // 4 # DM: As the screen is divided into 4 columns, This makes sure every tile has an even width that fits exactly 1 column
+TILE_HEIGHT = 130 # DM: This sets how tall the game tiles will be
+FPS = 30 # DM: This sets the game's framerate, which will be used later for things like how often the game's values are updated
 
 # DM: These are some base RGB colours that will be used to colour objects in the game 
 WHITE = (255, 255, 255)
@@ -38,7 +38,7 @@ BLUE = (30, 144, 255)
 RED = (224, 17, 95)
 
 # DM: This associates each key input to a specific column in the game, 
-# so when a key is pressesed, the code knows to check and update the column associated with that key 
+#     so when a key is pressesed, the code knows to check and update the column associated with that key 
 # D F J K keys -> column number (D = far left, K = far right)
 KEY_TO_COLUMN = {
     pygame.K_d: 0,
