@@ -4,7 +4,7 @@
 #   https://github.com/pyGuru123/Python-Games/tree/master/Piano%20Tiles
 #
 # GROUP MEMBERS
-#   Darius Malich (DM)       GitHub: dmalich6-byte   window and screens
+#   Darius Malich (DM::)       GitHub: dmalich6-byte   window and screens
 #   Auon Tippu (AT)          GitHub: AuonT           tiles
 #   Gurmanpal Banwait (GB)   GitHub: gurmy-b         keys and score
 #   Harmanpal Banwait (HB)   GitHub: hbanwait120     sound and effects
@@ -24,20 +24,20 @@ pygame.init()
 # SETTINGS - Darius Malich (DM)
 # Window size, tile size, frame rate, colours, and which key hits which column
 # =============================================================================
-# These set the base game properties for use in the game later DM
-SCREEN = WIDTH, HEIGHT = 600, 700 # DM This sizes the GUI or Screen that the game will be on (basically the game window) 
-TILE_WIDTH = WIDTH // 4 # DM This sets the game title width so that it fits nealy ono the screen screen 
-TILE_HEIGHT = 130 # DM This sets how tall the game title will be 
-FPS = 30 # DM The FPS value will be used later as ow often game values areupdated per second 
+# These set the base game properties for use in the game later DM:
+SCREEN = WIDTH, HEIGHT = 600, 700 # DM: This sizes the GUI or Screen that the game will be on (basically the game window) 
+TILE_WIDTH = WIDTH // 4 # DM: This sets the game title width so that it fits nealy ono the screen screen 
+TILE_HEIGHT = 130 # DM: This sets how tall the game title will be 
+FPS = 30 # DM: The FPS value will be used later as ow often game values areupdated per second 
 
-# DM These are some base RGB colours that will be used to colour objects in the game 
+# DM: These are some base RGB colours that will be used to colour objects in the game 
 WHITE = (255, 255, 255)
 BLACK = (0, 0, 0)
 GRAY = (75, 75, 75)
 BLUE = (30, 144, 255)
 RED = (224, 17, 95)
 
-# DM This associates each key input to a specific column in the game, 
+# DM: This associates each key input to a specific column in the game, 
 # so when a key is pressesed, the code knows to check and update the column associated with that key 
 # D F J K keys -> column number (D = far left, K = far right)
 KEY_TO_COLUMN = {
@@ -47,28 +47,28 @@ KEY_TO_COLUMN = {
     pygame.K_k: 3,
 }
 
-# DM This initializes the game window along with the title of the game and game clock 
+# DM: This initializes the game window along with the title of the game and game clock 
 win = pygame.display.set_mode(SCREEN)
 pygame.display.set_caption("Waterloo Tiles")
-clock = pygame.time.Clock() # DM The game clock is used to keep track of time in the agme and control game framerate 
+clock = pygame.time.Clock() # DM: The game clock is used to keep track of time in the agme and control game framerate 
 
 # =============================================================================
-# IMAGES & FONTS - Darius Malich (DM)
+# IMAGES & FONTS - Darius Malich (DM:)
 # Background, piano picture, red game-over overlay and the three fonts
 # =============================================================================
-background = pygame.image.load("Assets/bg.png") # DM This sets the background to the piano times column background
-background = pygame.transform.scale(background, (WIDTH, HEIGHT)) # DM This scales the background to fit the screen
-red_overlay = pygame.image.load("Assets/red overlay.png") # DM This loads th game over red screen overlay
-title = pygame.image.load("Assets/title.png") # DM This loads the title image 
+background = pygame.image.load("Assets/bg.png") # DM: This sets the background to the piano times column background
+background = pygame.transform.scale(background, (WIDTH, HEIGHT)) # DM: This scales the background to fit the screen
+red_overlay = pygame.image.load("Assets/red overlay.png") # DM: This loads th game over red screen overlay
+title = pygame.image.load("Assets/title.png") # DM: This loads the title image 
 
 pygame.font.init()
 
-# DM these are all the font styles and sizes used for text in the game
+# DM: these are all the font styles and sizes used for text in the game
 title_font = pygame.font.Font("Fonts/Alternity-8w7j.ttf", 60)
 text_font = pygame.font.Font("Fonts/Futura condensed.ttf", 30)
 text_font2 = pygame.font.Font("Fonts/Marker Felt.ttf", 30)
 
-# DM This loads and scales the piano image on the title screen 
+# DM: This loads and scales the piano image on the title screen 
 piano_img = pygame.image.load('Assets/piano.png')
 piano_img = pygame.transform.scale(piano_img, (212, 212))
 
@@ -161,12 +161,12 @@ square_group = pygame.sprite.Group()   # HB: background squares
 # SHARED GAME VARIABLES
 # Score, tile speed, which screen is showing, and whether the sound is on
 # =============================================================================
-# DM This initializes the score, highscore, game speed when the game fisrt starts and sets them to 0 
+# DM: This initializes the score, highscore, game speed when the game fisrt starts and sets them to 0 
 score = 0
 high_score = 0
 speed = 0
 
-# DM This sets up which screen is currently being seen by the user 
+# DM: This sets up which screen is currently being seen by the user 
 # and sets the hoe screen to be visible when the game is first openend
 home_page = True
 game_page = False
@@ -288,15 +288,15 @@ pygame.mixer.set_num_channels(len(notes_lists)) #This sets the number of channel
 # Home page, game over screen, and resetting everything for a replay
 # =============================================================================
 
-# DM This function creates the game home page
+# DM: This function creates the game home page
 def draw_home_page():
-    # DM This draws the home screen background
+    # DM: This draws the home screen background
     win.blit(background, (0, 0))
 
-    # DM This draws the piano icon image on the home screen
+    # DM: This draws the piano icon image on the home screen
     win.blit(piano_img, (WIDTH//2 - piano_img.get_width() // 2, 100))
 
-    # DM this draws the game title
+    # DM: this draws the game title
     title = title_font.render("Waterloo Tiles", True, BLACK)
     win.blit(title, (WIDTH//2 - title.get_width() // 2, 30))
 
@@ -304,14 +304,14 @@ def draw_home_page():
     start_text = text_font.render("Press SPACE to start", True, BLACK)
     win.blit(start_text, (WIDTH//2 - start_text.get_width() // 2, 400))
 
-# DM This fucntion draws the game over page
+# DM: This fucntion draws the game over page
 def draw_game_over():
 
-    # DM This Draws the game over message
+    # DM: This Draws the game over message
     game_over_text = title_font.render("Game Over", True, RED)
     win.blit(game_over_text, (WIDTH//2 - game_over_text.get_width() // 2, 40))
 
-    # DM This Draws the instructions for if the player wants to play again or quit after they lose
+    # DM: This Draws the instructions for if the player wants to play again or quit after they lose
     replay = text_font.render("R to replay, Q to quit", True, RED)
     win.blit(replay, (WIDTH//2 - replay.get_width() // 2, 300))
 
@@ -319,22 +319,22 @@ def draw_game_over():
 # This function resets the game so it can b played again
 def reset_game():
 
-    # DM The global keyword makes it so the states of these variables are updated for the whole game,
+    # DM: The global keyword makes it so the states of these variables are updated for the whole game,
     # instead of just this instance
     global score, speed, game_over, home_page, game_page, music_stop_time
 
     
-    score = 0 # DM This sets the score to 0 when restarting
+    score = 0 # DM: This sets the score to 0 when restarting
     # AT: start the song over from the beginning, paused until the first hit
     pygame.mixer.music.play(-1)
     pygame.mixer.music.pause()
     music_stop_time = 0
-    speed = 0 # DM This sets game speed to 0 when restarting
-    game_over = False # DM This sets the game state to not be game over anymore when restarting
+    speed = 0 # DM: This sets game speed to 0 when restarting
+    game_over = False # DM: This sets the game state to not be game over anymore when restarting
 
     tile_group.empty()
 
-    # DM This displays the game page once restarted
+    # DM: This displays the game page once restarted
     home_page = False
     game_page = True
 
@@ -347,23 +347,23 @@ running = True
 while running:
 
     # ---------- EVENTS ----------
-    # DM When the game is quit, the game stops running
+    # DM: When the game is quit, the game stops running
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
 
-        # DM Escape and q quit the game at any time
+        # DM: Escape and q quit the game at any time
         if event.type == pygame.KEYDOWN:
             if event.key in (pygame.K_ESCAPE, pygame.K_q):
                 running = False
 
-            # DM: SPACE starts the game when on the home page and sets the game page to be visible 
+            # DM:: SPACE starts the game when on the home page and sets the game page to be visible 
             if event.key == pygame.K_SPACE:
                 running == True
                 home_page = False
                 game_page = True
 
-            # DM: R replays the game after game over and resets all game variables to 0
+            # DM:: R replays the game after game over and resets all game variables to 0
             if event.key == pygame.K_r:
                 reset_game()
 
@@ -386,20 +386,20 @@ while running:
         music_stop_time = 0
 
     # ---------- DRAW BACKGROUND ----------
-    win.blit(background, (0, 0))   # DM: background image
+    win.blit(background, (0, 0))   # DM:: background image
     # HB: falling background squares
     if random.random() < 0.05:
         square_group.add(Square())
     square_group.update()
 
 
-    # ---------- HOME PAGE (DM) ----------
-    # DM This says that if the home_page state is True, then the code should draw the home page
+    # ---------- HOME PAGE (DM:) ----------
+    # DM: This says that if the home_page state is True, then the code should draw the home page
     if home_page == True:
         draw_home_page()
 
     # ---------- GAME PAGE ----------
-    # DM This saysthat if the game_page state is True, then the code should draw the game page
+    # DM: This saysthat if the game_page state is True, then the code should draw the game page
     if game_page == True:
         # HB: 3-2-1 countdown (starts again after game over)
         if game_over:
@@ -445,7 +445,7 @@ while running:
                 if overlay_counter % 3 == 0:
                     win.blit(red_overlay, (0, 0))
 
-            # DM: Draws game over screen
+            # DM:: Draws game over screen
             draw_game_over()
 
     # ---------- UPDATE SCREEN ----------
