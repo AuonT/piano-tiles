@@ -77,7 +77,7 @@ pygame.mixer.music.set_volume(0.8)
 pygame.mixer.music.play(loops=-1)
 
 # FONTS **********************************************************************
-
+# GB: the score_font is used to display the current score and high score on the game page
 score_font = pygame.font.Font('Fonts/Futura condensed.ttf', 32)
 title_font = pygame.font.Font('Fonts/Alternity-8w7J.ttf', 30)
 gameover_font = pygame.font.Font('Fonts/Alternity-8w7J.ttf', 40)
@@ -121,11 +121,10 @@ with open('notes.json') as file:
 	notes_dict = json.load(file)
 
 # VARIABLES ******************************************************************
-
-score = 0
+# GB: Score and high score are used to keep track of the current score and best played scores as int values.
 high_score = 0
 speed = 0
-
+# GB: clicked is used to check if the mouse has clicked on a tile and pos is used to get the pos of each mouse click on the screen
 clicked = False
 pos = None
 
@@ -139,6 +138,7 @@ overlay_index = 0
 
 running = True
 while running:
+	# GB: While the game loop is running, pos is set to none so that the postion of the mouse is reset once the loop ends
 	pos = None
 
 	count += 1
@@ -158,7 +158,7 @@ while running:
 			if event.key == pygame.K_ESCAPE or \
 				event.key == pygame.K_q:
 				running = False
-
+		# GB: if the game is not over and mouse is clicked the mouse position is stored in the pos variable 
 		if event.type == pygame.MOUSEBUTTONDOWN and not game_over:
 			pos = event.pos
 
@@ -166,8 +166,9 @@ while running:
 		win.blit(piano_img, (WIDTH//8, HEIGHT//8))
 		win.blit(start_img, start_rect)
 		win.blit(title_img, (WIDTH // 2 - title_img.get_width() / 2 + 10, 300))
-
+		# GB: This if statement checks if the mouse postion is equal to the start button position
 		if pos and start_rect.collidepoint(pos):
+			# GB: Once start is clicked homepage is set to false and the game page loads and the first tile is loaded
 			home_page = False
 			game_page = True
 
@@ -177,7 +178,7 @@ while running:
 			x = random.randint(0, 3)
 			t = Tile(x * TILE_WIDTH, -TILE_HEIGHT, win)
 			tile_group.add(t)
-
+			# GB: Once the game page loads, the pos is reset to none so that the tile is not hit by the same mouse click that hit start
 			pos = None
 
 			notes_list = notes_dict['2']
@@ -191,11 +192,13 @@ while running:
 			#     `speed` pixels and redraw it. Tile.update is in objects.py.
 			for tile in tile_group:
 				tile.update(speed)
-
+				# GB: This if statement checks if the mouse postion/input is equal to the postion of the tile
 				if pos:
 					if tile.rect.collidepoint(pos):
+						# GB: If the above statement is true that means the click successfully hit the tile and it's alive value is switched to false (aka hit)
 						if tile.alive:
 							tile.alive = False
+							# GB: Then the score is increased by 1 and if the score is greater than high score, the high scoe value is overwritten by the new score value
 							score += 1
 							if score >= high_score:
 								high_score = score
@@ -210,7 +213,8 @@ while running:
 							tpos = tile.rect.centerx - 10, tile.rect.y
 							text = Text('+1', score_font, tpos, win)
 							text_group.add(text)
-
+						# GB: Once the tile hitting sequence is complete the pos variable resets and the loop continues from the top
+						# This ensures that one tile is hit per mouse click and the pos is reset to click another tile
 						pos = None
 
 				# AT: If a tile that was never hit (still alive) reaches the bottom, the player missed it:
@@ -221,7 +225,8 @@ while running:
 						tile.color = (255, 0, 0)
 						buzzer_fx.play()
 						game_over = True
-
+			# GB: If the pos variable is not none and the game is not over this means a tile was not hit and game is over.
+			# the buzzer sound is played and the game over variable is set to true
 			if pos:
 				buzzer_fx.play()
 				game_over = True
