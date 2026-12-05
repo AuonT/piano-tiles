@@ -70,11 +70,11 @@ overlay = pygame.transform.scale(overlay, (WIDTH, HEIGHT))
 
 # MUSIC **********************************************************************
 
-buzzer_fx = pygame.mixer.Sound('Sounds/piano-buzzer.mp3')
+buzzer_fx = pygame.mixer.Sound('Sounds/piano-buzzer.mp3') # HB: the bizzer sound that play when error is made
 
-pygame.mixer.music.load('Sounds/piano-bgmusic.mp3')
-pygame.mixer.music.set_volume(0.8)
-pygame.mixer.music.play(loops=-1)
+pygame.mixer.music.load('Sounds/piano-bgmusic.mp3') # HB: the bg music that plays in the game
+pygame.mixer.music.set_volume(0.8) # HB: sets volume of the bg music to 80% of max
+pygame.mixer.music.play(loops=-1) # HB: plays the bg in a loop until game is exited or paused
 
 # FONTS **********************************************************************
 # GB: the score_font is used to display the current score and high score on the game page
@@ -85,12 +85,12 @@ gameover_font = pygame.font.Font('Fonts/Alternity-8w7J.ttf', 40)
 title_img = title_font.render('Piano Tiles', True, WHITE)
 
 # BUTTONS ********************************************************************
-
+# HB: loads the images for the buttons
 close_img = pygame.image.load('Assets/closeBtn.png')
 replay_img = pygame.image.load('Assets/replay.png')
 sound_off_img = pygame.image.load("Assets/soundOffBtn.png")
 sound_on_img = pygame.image.load("Assets/soundOnBtn.png")
-
+# HB: creates the button objects with the images, size, and position
 close_btn = Button(close_img, (24, 24), WIDTH // 4 - 18, HEIGHT//2 + 120)
 replay_btn = Button(replay_img, (36,36), WIDTH // 2  - 18, HEIGHT//2 + 115)
 sound_btn = Button(sound_on_img, (24, 24), WIDTH - WIDTH // 4 - 18, HEIGHT//2 + 120)
@@ -112,11 +112,11 @@ time_counter = Counter(win, gameover_font)
 def get_speed(score):
 	return 200 + 5 * score
 
-def play_notes(notePath):
+def play_notes(notePath): # HB: plays the note from the path that it is passed along, allowing for different notes from json to be played
 	pygame.mixer.Sound(notePath).play()
 
 # NOTES **********************************************************************
-
+# HB: loads notes form the json file into a dictionary so that they can be played in order when correct tiles are clicked
 with open('notes.json') as file:
 	notes_dict = json.load(file)
 
@@ -181,7 +181,7 @@ while running:
 			# GB: Once the game page loads, the pos is reset to none so that the tile is not hit by the same mouse click that hit start
 			pos = None
 
-			notes_list = notes_dict['2']
+			notes_list = notes_dict['2'] # HB: 
 			note_count = 0
 			pygame.mixer.set_num_channels(len(notes_list))
 
@@ -203,8 +203,8 @@ while running:
 							if score >= high_score:
 								high_score = score
 							
-
-							note = notes_list[note_count].strip()
+							
+							note = notes_list[note_count].strip() # HB: gets notes from the notes list and removes whitespaces 
 							th = Thread(target=play_notes, args=(f'Sounds/{note}.ogg', ))
 							th.start()
 							th.join()
