@@ -159,10 +159,12 @@ while running:
 	win.blit(bg_img, (0,0))
 	square_group.update()
 
+	# DM: If the game is quit, the game stops running
 	for event in pygame.event.get():
 		if event.type == pygame.QUIT:
 			running = False
 
+		# DM: If esacpe or q is pressed, the game quits and exits
 		if event.type == pygame.KEYDOWN:
 			if event.key == pygame.K_ESCAPE or \
 				event.key == pygame.K_q:
