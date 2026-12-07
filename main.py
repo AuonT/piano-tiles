@@ -56,7 +56,7 @@ clock = pygame.time.Clock() # DM: The game clock is used to keep track of time i
 # IMAGES & FONTS - Darius Malich (DM:)
 # Background, piano picture, red game-over overlay and the three fonts
 # =============================================================================
-background = pygame.image.load("Assets/bg.png") # DM: This sets the background to the piano times column background
+background = pygame.image.load("Assets/new_bg.png")   # AT: swapped in our own background picture
 background = pygame.transform.scale(background, (WIDTH, HEIGHT)) # DM: This scales the background to fit the screen
 red_overlay = pygame.image.load("Assets/red overlay.png") # DM: This loads th game over red screen overlay
 title = pygame.image.load("Assets/title.png") # DM: This loads the title image 
@@ -67,6 +67,16 @@ pygame.font.init()
 title_font = pygame.font.Font("Fonts/Alternity-8w7j.ttf", 60)
 text_font = pygame.font.Font("Fonts/Futura condensed.ttf", 30)
 text_font2 = pygame.font.Font("Fonts/Marker Felt.ttf", 30)
+
+def outlined_text(font, text, colour=(255, 255, 255), outline=(0, 0, 0), size=2):
+    inside = font.render(text, True, colour)
+    edge = font.render(text, True, outline)
+    surface = pygame.Surface((inside.get_width() + size * 2, inside.get_height() + size * 2), pygame.SRCALPHA)
+    for dx in (-size, 0, size):
+        for dy in (-size, 0, size):
+            surface.blit(edge, (size + dx, size + dy))
+    surface.blit(inside, (size, size))
+    return surface
 
 # DM: This loads and scales the piano image on the title screen 
 piano_img = pygame.image.load('Assets/piano.png')
@@ -127,7 +137,7 @@ class Counter:
             self.count -= 1 # HB: decrease countdown by 1
             self.last_tick = now # HB: updates the last tick to now
         if self.count > 0: # HB: if countdown > 0, it is drawn on screen in the middle
-            img = title_font.render(str(self.count), True, WHITE) # HB: creates image of the countdown number to be drawn
+            img = outlined_text(title_font, str(self.count)) # HB: creates image of the countdown number to be drawn
             win.blit(img, img.get_rect(center=(WIDTH//2, HEIGHT//2))) # HB: in the middle of the screen, countdown timer is now present and visible to player
 time_counter = Counter() # HB: time_counter is equal to the Counter class
 
@@ -135,7 +145,7 @@ time_counter = Counter() # HB: time_counter is equal to the Counter class
 class Text(pygame.sprite.Sprite): # HB: creates class called text sprites
     def __init__(self, text, center, colour = WHITE): # HB: when a new sprite is create, it is given the text to display, position, and colour
         super(). __init__() # HB: sets up pygame so sprites may be drawn
-        self.image = text_font.render(text, True, colour) # HB: creates image of text to be drawn on the screen
+        self.image = outlined_text(text_font, text, colour) # HB: creates image of text to be drawn on the screen
         self.rect = self.image.get_rect(center=center) # HB: sets position of the text to be drawn on the display
         self.alpha = 255
     def update(self): # HB: this runs each frame, moving the text up and fading it out until it it sremoved from the group
@@ -172,6 +182,7 @@ home_page = True
 game_page = False
 game_over = False
 sound_on = True
+lives = 3   # DM: you get 3 lives now instead of the game ending on the first mistake
 
 
 # =============================================================================
@@ -250,7 +261,7 @@ def get_lowest_tile(tile_group): # AT: returns the lowest tile that is still ali
 score_font = pygame.font.SysFont(None, 32) #GB:score font
 
 def handle_arrow_key(key): #GB: This Function handles the key press inputs and checks if the correct key was pressed
-    global score, high_score, game_over, music_stop_time # GB: Handles the key press and updates the score, highscore, game_over variables, and music_stop_time variable to pause the music.
+    global score, high_score, game_over, music_stop_time, lives # GB: Handles the key press and updates the score, highscore, game_over variables, and music_stop_time variable to pause the music.
     pressed_column = KEY_TO_COLUMN[key]# GB: gets the column number fo the key pressed
     target_tile = get_lowest_tile(tile_group)# GB: gets the lowest tiles on the page that is still tied
     if target_tile is None: # GB: if there's no tile on the screen the input is ignored
@@ -265,10 +276,12 @@ def handle_arrow_key(key): #GB: This Function handles the key press inputs and c
         # AT: every hit lets the song play a little further
         pygame.mixer.music.unpause()
         music_stop_time = pygame.time.get_ticks() + SLICE_MS
-    else: # GB: if the correct key is not pressed the game ends and the buzzer plays.
-        game_over = True
+    else: # GB: wrong key takes away a life, the game only ends once ur out of lives
+        lives -= 1
         # HB: buzzer for a wrong key
         play_buzzer()
+        if lives == 0:
+            game_over = True
 
 
 # =============================================================================
@@ -297,22 +310,22 @@ def draw_home_page():
     win.blit(piano_img, (WIDTH//2 - piano_img.get_width() // 2, 100))
 
     # DM: this draws the game title
-    title = title_font.render("Waterloo Tiles", True, BLACK)
+    title = outlined_text(title_font, "Waterloo Tiles")
     win.blit(title, (WIDTH//2 - title.get_width() // 2, 30))
 
     # This draws the start instructions
-    start_text = text_font.render("Press SPACE to start", True, BLACK)
+    start_text = outlined_text(text_font, "Press SPACE to start")
     win.blit(start_text, (WIDTH//2 - start_text.get_width() // 2, 400))
 
 # DM: This fucntion draws the game over page
 def draw_game_over():
 
     # DM: This Draws the game over message
-    game_over_text = title_font.render("Game Over", True, RED)
+    game_over_text = outlined_text(title_font, "Game Over", RED)
     win.blit(game_over_text, (WIDTH//2 - game_over_text.get_width() // 2, 40))
 
     # DM: This Draws the instructions for if the player wants to play again or quit after they lose
-    replay = text_font.render("R to replay, Q to quit", True, RED)
+    replay = outlined_text(text_font, "R to replay, Q to quit", RED)
     win.blit(replay, (WIDTH//2 - replay.get_width() // 2, 300))
 
     
@@ -321,10 +334,11 @@ def reset_game():
 
     # DM: The global keyword makes it so the states of these variables are updated for the whole game,
     # instead of just this instance
-    global score, speed, game_over, home_page, game_page, music_stop_time
+    global score, speed, game_over, home_page, game_page, music_stop_time, lives
 
     
     score = 0 # DM: This sets the score to 0 when restarting
+    lives = 3   # DM: Give back all 3 lives on replay
     # AT: start the song over from the beginning, paused until the first hit
     pygame.mixer.music.play(-1)
     pygame.mixer.music.pause()
@@ -414,17 +428,23 @@ while running:
         for tile in tile_group: # AT: for every tile that there is it moves it down, the tile class is being used here.
             tile.update(speed)
             if tile.alive and tile.rect.bottom >= HEIGHT and not game_over: # AT: if the tile wasn't hit and hits the bottom turns the tile red and ends the game.
-                tile.color = (255, 0, 0)
-                game_over = True
+                tile.alive = False # AT: marks the missed tile as done so it only takes away 1 life and not one every frame
+                lives -= 1 # AT: missing a tile costs a life
+                play_buzzer() #HB: This plays the buzzer when a tile gets missed so the player knows they lost a life
+                if lives == 0: # AT: if that was the last life the tile turns red and the game ends
+                    tile.color = (255, 0, 0)
+                    game_over = True
         if tile_group.sprites()[-1].rect.top + speed >= 0: # AT: if the new tile is about to slide onto the screen add a new tile right above.
             add_new_tile()
         # HB: "+1" pop-ups float up and fade
         text_group.update() # HB: updates the position and the alpha of the text in the group and draws them on the screen
         # GB: score and high score at the top of the screen
-        score_text = score_font.render(f"Score:{score}", True, WHITE)
-        high_score_text = score_font.render(f"High Score:{high_score}", True, WHITE)
+        score_text = outlined_text(score_font, f"Score:{score}")
+        high_score_text = outlined_text(score_font, f"High Score:{high_score}")
         win.blit(score_text,(10,10))
         win.blit(high_score_text,(180,10))
+        lives_text = outlined_text(score_font, f"Lives:{lives}") #HB: This shows how many lives the player has left
+        win.blit(lives_text,(10,40)) #HB: This puts the lives right under the score
 
         # lines between the 4 columns
         for i in range(4):
